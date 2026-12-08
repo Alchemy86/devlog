@@ -36,6 +36,9 @@
   body.app .device { width: min(calc(100vw - 104px), calc(100vh - 60px)); margin: 0; }
   body.app.wide .device { width: min(calc(100vw - 104px), calc((100vh - 32px) * 16 / 9)); }
   #tlook { background: var(--bg); color: var(--fg); border: 2px solid var(--key); border-radius: 8px; padding: 7px 6px; font: inherit; max-width: 16ch; }
+  body.digital #walk, body.digital #wattsform, body.digital #stepsform, body.digital label.ui:has(#folder), body.digital #practice,
+  body.digital #erase, body.digital #trainer, body.digital details, body.digital main > h1 + p { display: none !important; }
+  #setup { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; z-index: 10; }
 </style>
 </head>
 <body>
@@ -103,8 +106,17 @@ team.txt                         dex numbers to walk with</code></pre>
   </details>
 </main>
 <script type="module">
-import { folderFromFiles, folderFromUrl, species, buildStore } from './sprites.js?v=563f7abd-1796726223';
+import { folderFromFiles, folderFromUrl, species } from './sprites.js?v=831f42919-1796767379';
 
+const pageQuery = new URLSearchParams(location.search);
+// The portal's digital walker (`portal/DIGITAL-WALKERS.md`): the page inside
+// the portal's site, as one signed-in account's walker. Its storage is that
+// account's alone, it has no free steps or Watts, and it is always online.
+const digital = pageQuery.get('digital') === '1';
+if (digital) document.body.classList.add('digital');
+const PREFIX = digital ? `pw.d.${(pageQuery.get('ns') || 'anon').replace(/[^0-9A-Za-z_-]/g, '')}.` : 'pw.';
+const WASM_URL = (digital && pageQuery.get('wasm')) || 'pw_pet_wasm.wasm?v=831f42919-1796767379';
+let digitalRestore = null, digitalNew = false;
 const screen = document.getElementById('screen');
 const g = screen.getContext('2d');
 const status = document.getElementById('status');
@@ -142,9 +154,9 @@ function setMode(w) {
 }
 
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('pw.' + k); return v === null ? d : v; } catch (_) { return d; } },
-  set(k, v) { try { localStorage.setItem('pw.' + k, String(v)); } catch (_) { } },
-  del(k) { try { localStorage.removeItem('pw.' + k); } catch (_) { } },
+  get(k, d) { try { const v = localStorage.getItem(PREFIX + k); return v === null ? d : v; } catch (_) { return d; } },
+  set(k, v) { try { localStorage.setItem(PREFIX + k, String(v)); } catch (_) { } },
+  del(k) { try { localStorage.removeItem(PREFIX + k); } catch (_) { } },
 };
 const nowUs = () => (performance.now() - startedAt) * 1000;
 const say = t => { status.textContent = t; };
@@ -164,10 +176,25 @@ function lastError() {
   return n ? new TextDecoder().decode(new Uint8Array(pw.memory.buffer, pw.pw_last_error(), n)) : '';
 }
 
+// Draws the species nobody has asked for yet in small slices between frames,
+// and lays them out when done: every Pokemon is drawn here, none is shipped.
+function mathsRest(w) {
+  let n = 2;
+  const slice = () => {
+    if (w !== pw) return;
+    const t = performance.now();
+    const left = w.pw_maths_idle(n);
+    n = Math.max(1, Math.round(n * 6 / Math.max(performance.now() - t, 0.5)));
+    if (left > 0) setTimeout(slice, 0);
+    else w.pw_maths_commit();
+  };
+  setTimeout(slice, 0);
+}
+
 async function boot(folder, label) {
   if (!wasmBytes) {
-    const r = await fetch('pw_pet_wasm.wasm?v=563f7abd-1796726223');
-    if (!r.ok) throw new Error(`pw_pet_wasm.wasm: ${r.status}`);
+    const r = await fetch(WASM_URL);
+    if (!r.ok) throw new Error(`${WASM_URL}: ${r.status}`);
     wasmBytes = await r.arrayBuffer();
   }
   const { instance } = await WebAssembly.instantiate(wasmBytes, {});
@@ -180,7 +207,11 @@ async function boot(folder, label) {
   pw.pw_set_walking(0);
   let restored = false;
   const saved = store.get('save', null);
-  if (saved) {
+  if (digitalRestore) {
+    restored = stage(digitalRestore) && pw.pw_digital_restore(clockS()) === 0;
+    digitalRestore = null;
+    if (!restored) say(`The walker's backup would not load (${lastError()}).`);
+  } else if (saved) {
     try {
       const bytes = unb64(saved);
       restored = stage(bytes) && pw.pw_restore(clockS()) === 0;
@@ -246,7 +277,7 @@ async function boot(folder, label) {
   }
   if (!team.length) team = [...list.keys()].sort((a, b) => a - b);
   // A restored walker brings its own team, as the device's does.
-  if (restored) team = [];
+  if (restored || digitalNew) team = [];
   for (const dex of team.slice(0, 6)) {
     const name = list.get(dex).name;
     if (name) stage(new TextEncoder().encode(name));
@@ -256,15 +287,23 @@ async function boot(folder, label) {
       pw.pw_team_moves(pw.pw_team_len() - 1);
     }
   }
-  let blob;
-  if (folder.has('dex.store')) {
+  if (folder.has('maths.store')) {
+    say('Loading the creatures…');
+    const store = new Uint8Array(await (await folder.get('maths.store')()).arrayBuffer());
+    if (stage(store) && pw.pw_maths_load() === 0) {
+      // The team's species are drawn now and the rest in the idle time after, by the walker's own wasm.
+      for (const dex of team.slice(0, 6)) pw.pw_maths_want(dex);
+      pw.pw_maths_want_team();
+      pw.pw_maths_commit();
+      mathsRest(pw);
+    } else say(`Those creatures would not load: ${lastError()}`);
+  } else if (folder.has('dex.store')) {
     say('Loading sprites…');
-    blob = new Uint8Array(await (await folder.get('dex.store')()).arrayBuffer());
+    const blob = new Uint8Array(await (await folder.get('dex.store')()).arrayBuffer());
+    if (stage(blob) && pw.pw_load_store() !== 0) say(`Those sprites would not load: ${lastError()}`);
   } else {
-    say(`Packing ${list.size} sprites…`);
-    blob = await buildStore(list, (n, of) => { if (n % 20 === 0) say(`Packing sprites ${n}/${of}…`); });
+    say('That folder has no maths.store or dex.store: write one with pw-graphics web-maths.');
   }
-  if (blob && stage(blob) && pw.pw_load_store() !== 0) say(`Those sprites would not load: ${lastError()}`);
   if (folder.has('room/room.bin')) {
     const room = new Uint8Array(await (await folder.get('room/room.bin')()).arrayBuffer());
     if (stage(room) && pw.pw_load_room() !== 0) say(`That room would not load: ${lastError()}`);
@@ -277,10 +316,10 @@ async function boot(folder, label) {
   // follower bundle below (a `PW_SHAPE_DIR` workspace's `-WALK-BACK` files).
   if (pw.pw_fly_shape) {
     try {
-      const res = await fetch('shapes/index.json?v=563f7abd-1796726223');
+      const res = await fetch('shapes/index.json?v=831f42919-1796767379');
       if (res.ok) {
         for (const dex of await res.json()) {
-          const r = await fetch(`shapes/${String(dex).padStart(4, '0')}.pwshape?v=563f7abd-1796726223`);
+          const r = await fetch(`shapes/${String(dex).padStart(4, '0')}.pwshape?v=831f42919-1796767379`);
           if (r.ok && stage(new Uint8Array(await r.arrayBuffer()))) pw.pw_fly_shape(dex);
         }
       }
@@ -292,10 +331,10 @@ async function boot(folder, label) {
   // its sprite.
   if (pw.pw_swim_views) {
     try {
-      const res = await fetch('shapes/views/index.json?v=563f7abd-1796726223');
+      const res = await fetch('shapes/views/index.json?v=831f42919-1796767379');
       if (res.ok) {
         for (const dex of await res.json()) {
-          const r = await fetch(`shapes/views/${String(dex).padStart(4, '0')}.pwviews?v=563f7abd-1796726223`);
+          const r = await fetch(`shapes/views/${String(dex).padStart(4, '0')}.pwviews?v=831f42919-1796767379`);
           if (r.ok && stage(new Uint8Array(await r.arrayBuffer()))) pw.pw_swim_views(dex);
         }
       }
@@ -305,10 +344,10 @@ async function boot(folder, label) {
   // (`software/creatures/`), the pictures only where it has none.
   if (pw.pw_battle_views) {
     try {
-      const res = await fetch('shapes/battle/index.json?v=563f7abd-1796726223');
+      const res = await fetch('shapes/battle/index.json?v=831f42919-1796767379');
       if (res.ok) {
         for (const dex of await res.json()) {
-          const r = await fetch(`shapes/battle/${String(dex).padStart(4, '0')}.pwviews?v=563f7abd-1796726223`);
+          const r = await fetch(`shapes/battle/${String(dex).padStart(4, '0')}.pwviews?v=831f42919-1796767379`);
           if (r.ok && stage(new Uint8Array(await r.arrayBuffer()))) pw.pw_battle_views(dex);
         }
       }
@@ -400,7 +439,7 @@ const portalBase = (store.get('portal', null)
 const portalSite = store.get('site', 'localhost:3000');
 // Registration carries the walker's key: in the clear only to this machine.
 const portalUsable = /^https:\/\//.test(portalBase) || /^http:\/\/(localhost|127\.[0-9.]+)(:\d+)?$/.test(portalBase);
-const PORTAL_TIMEOUT_MS = 8000, PORTAL_MAX_BYTES = 16384, PORTAL_MAX_REQUESTS = 16;
+const PORTAL_TIMEOUT_MS = 8000, PORTAL_MAX_BYTES = 32768, PORTAL_MAX_REQUESTS = 16;
 let syncing = false;
 
 function keepPortal() {
@@ -759,6 +798,7 @@ setInterval(showLook, 1000);
 
 const walkBtn = document.getElementById('walk');
 walkBtn.addEventListener('click', () => {
+  if (digital) return;
   const on = walkBtn.getAttribute('aria-pressed') !== 'true';
   walkBtn.setAttribute('aria-pressed', String(on));
   if (pw) pw.pw_set_walking(on ? 1 : 0);
@@ -768,7 +808,7 @@ const wattsIn = document.getElementById('watts');
 wattsIn.addEventListener('keydown', e => e.stopPropagation());
 document.getElementById('wattsform').addEventListener('submit', e => {
   e.preventDefault();
-  if (!pw) return;
+  if (!pw || digital) return;
   const n = Math.max(0, Math.min(65535, parseInt(wattsIn.value, 10) || 0));
   const now = pw.pw_set_watts(n);
   saveNow();
@@ -779,7 +819,7 @@ const stepsIn = document.getElementById('stepsin');
 stepsIn.addEventListener('keydown', e => e.stopPropagation());
 document.getElementById('stepsform').addEventListener('submit', e => {
   e.preventDefault();
-  if (!pw) return;
+  if (!pw || digital) return;
   const n = Math.max(1, Math.min(100000, parseInt(stepsIn.value, 10) || 0));
   pw.pw_add_steps(n);
   say(`${n} steps walked: they land on the walker's next 30-second beat`);
@@ -811,13 +851,210 @@ document.getElementById('erase').addEventListener('click', () => {
 (async () => {
   try {
     current = await folderFromUrl(new URL('sprites', location.href).href.replace(/\/$/, ''));
-    currentLabel = 'Demo creatures';
+    currentLabel = digital ? 'Your walker' : 'Demo creatures';
   } catch (_) {
     current = null;
   }
   requestAnimationFrame(frame);
-  await boot(current, currentLabel).catch(err => say(`Could not start: ${err.message}`));
+  if (digital) await digitalStart().catch(err => say(`Could not start: ${err.message}`));
+  else await boot(current, currentLabel).catch(err => say(`Could not start: ${err.message}`));
 })();
+
+// -- the portal's digital walker -----------------------------------------------
+// A walker made in this browser exactly as a board makes one at first boot
+// (its ID No. and key from this browser's entropy), starting with the one
+// starter chosen on the walker's own setup page, registered
+// and claimed by the signed-in account, then synced and backed up through the
+// same signed routes a board uses. A cleared browser asks the portal for its
+// key and newest backup. `?walker=` names the account's digital walker,
+// `?claim=` and `?restore=` the site's routes for the two, `?looks=` where the trainer pictures are, and `?park=` the
+// portal's park page.
+const DIGITAL_SYNC_MS = 60000;
+const tell = msg => { if (window.parent !== window) parent.postMessage(msg, location.origin); };
+
+async function sitePost(url, body) {
+  const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(PORTAL_TIMEOUT_MS) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.message || j.error || `${url}: ${r.status}`);
+  return j;
+}
+
+async function wasm() {
+  if (!wasmBytes) {
+    const r = await fetch(WASM_URL);
+    if (!r.ok) throw new Error(`${WASM_URL}: ${r.status}`);
+    wasmBytes = await r.arrayBuffer();
+  }
+  return (await WebAssembly.instantiate(wasmBytes, {})).instance.exports;
+}
+
+async function digitalStart() {
+  const walker = pageQuery.get('walker') || '';
+  const seat = pageQuery.get('seat') || '';
+  if (store.get('save', null) && (!walker || store.get('walker', walker) === walker) && store.get('seat', '') === seat) {
+    await boot(current, currentLabel);
+  } else if (walker) {
+    say(seat ? 'Fetching your walker\'s save from the portal…' : 'Fetching your walker from the portal…');
+    let r;
+    for (;;) {
+      try {
+        r = await sitePost(pageQuery.get('restore') || '/api/digital/restore', { walker });
+        break;
+      } catch (err) {
+        if (!/waiting_for_walker/.test(err.message)) throw err;
+        say('Waiting for your walker to take this save: on the walker, open CONNECT, press BOOT and say yes to RESTORE. This page carries on by itself.');
+        await new Promise(res => setTimeout(res, 30000));
+      }
+    }
+    if (!r.save) throw new Error('the portal holds no backup of this walker yet');
+    const save = unhex(r.save), pc = r.pc ? unhex(r.pc) : new Uint8Array(0), key = unhex(r.key);
+    const bytes = new Uint8Array(16 + 2 + save.length + pc.length);
+    bytes.set(key, 0);
+    bytes[16] = save.length & 255; bytes[17] = save.length >> 8;
+    bytes.set(save, 18);
+    bytes.set(pc, 18 + save.length);
+    for (const k of ['save', 'cloud', 'songs', 'ghosts']) store.del(k);
+    digitalRestore = bytes;
+    await boot(current, currentLabel);
+    if (r.ver && pw.pw_portal_hold) pw.pw_portal_hold(r.ver);
+    store.set('walker', walker);
+    store.set('seat', seat);
+    saveNow();
+    await syncNow();
+  } else {
+    const { name, look, starter } = await digitalSetup();
+    digitalNew = true;
+    await boot(current, currentLabel);
+    digitalNew = false;
+    if (pw.pw_team_add_starter(starter, crypto.getRandomValues(new Uint32Array(1))[0]) !== 0) throw new Error(lastError());
+    stage(new TextEncoder().encode(name));
+    if (pw.pw_trainer_set_name() !== 0) throw new Error(lastError());
+    pw.pw_trainer_set_look(look);
+    showTrainer();
+    saveNow();
+    say('Registering your walker with the portal…');
+    await syncNow();
+    const n = pw.pw_portal_code(clockS());
+    if (!n) throw new Error('the portal gave the walker no claim code');
+    const code = new TextDecoder().decode(new Uint8Array(pw.memory.buffer, pw.pw_portal_ptr(), n));
+    const claimed = await sitePost(pageQuery.get('claim') || '/api/digital/claim', { code });
+    store.set('walker', claimed.walker_id);
+    await syncNow();
+    say('Your walker is ready, and backed up to the portal.');
+    tell({ type: 'pw-walker', walker: claimed.walker_id });
+  }
+  setInterval(() => { if (pw && !syncing && portalUsable && pw.pw_portal_begin(clockS())) portalSync(true); }, DIGITAL_SYNC_MS);
+  setInterval(leaveForPark, 500);
+}
+
+async function syncNow() {
+  while (syncing) await new Promise(r => setTimeout(r, 100));
+  await portalSync(pw.pw_portal_begin(clockS()) === 1);
+}
+
+// The starters' pictures, drawn here by the walker's wasm from the maths
+// store like every other Pokemon: data URLs, since no picture is shipped.
+async function starterPictures(setupPw) {
+  const out = new Map();
+  try {
+    const n = setupPw.pw_setup_page(0, 0);
+    const html = new TextDecoder().decode(new Uint8Array(setupPw.memory.buffer, setupPw.pw_portal_ptr(), n));
+    const dexes = [...html.matchAll(/src="\/s\/(\d+)\.png"/g)].map(m => Number(m[1]));
+    const have = current && current.get('maths.store');
+    if (!have) return out;
+    const bytes = new Uint8Array(await (await have()).arrayBuffer());
+    const at = setupPw.pw_pet_pack(bytes.length);
+    new Uint8Array(setupPw.memory.buffer, at, bytes.length).set(bytes);
+    if (setupPw.pw_maths_load() !== 0) return out;
+    for (const dex of dexes) {
+      if (setupPw.pw_maths_want(dex) !== 0) continue;
+      const wh = setupPw.pw_maths_picture(dex, 0);
+      if (wh <= 0) continue;
+      const w = wh >>> 16, h = wh & 0xffff;
+      const px = new Uint8ClampedArray(setupPw.memory.buffer.slice(setupPw.pw_maths_picture_ptr(), setupPw.pw_maths_picture_ptr() + w * h * 4));
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').putImageData(new ImageData(px, w, h), 0, 0);
+      out.set(dex, c.toDataURL('image/png'));
+    }
+  } catch (_) { }
+  return out;
+}
+
+// The walker's own setup page, as its hotspot serves it to a phone, less the
+// networks: the forms post where the board's do, and this answers them.
+async function digitalSetup() {
+  const setupPw = await wasm();
+  const looks = pageQuery.get('looks') || 'sprites/trainers/';
+  const frame = document.createElement('iframe');
+  frame.id = 'setup';
+  frame.title = 'Set up your walker';
+  document.body.appendChild(frame);
+  let name = '', look = 0, starter = 0, notice = '';
+  const pics = await starterPictures(setupPw);
+  return new Promise(resolve => {
+    const render = () => {
+      const bytes = new TextEncoder().encode(name);
+      const ptr = setupPw.pw_pet_pack(bytes.length);
+      if (bytes.length) new Uint8Array(setupPw.memory.buffer, ptr, bytes.length).set(bytes);
+      const n = setupPw.pw_setup_page(look, starter);
+      let html = new TextDecoder().decode(new Uint8Array(setupPw.memory.buffer, setupPw.pw_portal_ptr(), n));
+      if (notice) html = html.replace('<main>', `<main><p class=e>${notice}</p>`);
+      frame.srcdoc = html.replace(/src="\/t\/(\d+)\.png"/g, (_, d) => `src="${looks}${d}.png"`).replace(/src="\/s\/(\d+)\.png"/g, (_, d) => `src="${pics.get(Number(d)) || ''}"`);
+    };
+    frame.addEventListener('load', () => {
+      const doc = frame.contentDocument;
+      const pic = doc.getElementById('tl'), select = doc.querySelector('select[name=look]');
+      if (select && pic) select.onchange = () => { pic.src = `${looks}${select.value}.png`; };
+      for (const form of doc.querySelectorAll('form')) {
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          const action = form.getAttribute('action');
+          const typed = doc.querySelector('input[name=name]');
+          if (typed) name = typed.value.trim().toUpperCase();
+          if (select) look = Number(select.value) || 0;
+          const picked = doc.querySelector('input[name=starter]:checked');
+          if (picked) starter = Number(picked.value) || 0;
+          notice = '';
+          if (action === '/start') {
+            if (!/^[A-Z0-9](?:[A-Z0-9 .\-!?]{0,5}[A-Z0-9.\-!?])?$/.test(name)) {
+              notice = 'Give your trainer a name first: up to 7 letters, digits, spaces or . - ! ?';
+            } else if (!starter) {
+              notice = 'Choose the Pokemon you start with.';
+            } else {
+              frame.remove();
+              resolve({ name, look, starter });
+              return;
+            }
+          }
+          render();
+        });
+      }
+      for (const input of doc.querySelectorAll('input[name=name]')) input.value = name;
+    });
+    render();
+  });
+}
+
+// POKÉPARK on a digital walker opens the portal's own park page as this
+// walker; coming back to the walker page boots it again from its save.
+let leaving = false;
+function leaveForPark() {
+  const park = pageQuery.get('park');
+  if (!park || leaving || !pw || !ready) return;
+  const n = pw.pw_stage_name();
+  if (new TextDecoder().decode(new Uint8Array(pw.memory.buffer, pw.pw_save_ptr(), n)) !== 'Park') return;
+  leaving = true;
+  press(0);
+  release(0);
+  saveNow();
+  (window.top || window).location.href = park;
+}
+
+addEventListener('message', e => {
+  if (e.origin !== location.origin || !digital || !pw || syncing) return;
+  if (e.data && e.data.type === 'pw-sync' && pw.pw_portal_begin(clockS())) portalSync(true);
+});
 // For a test driving the page: the module's exports and the audio state.
 window.pwPage = { get pw() { return pw; }, nowUs, saveNow, audio };
 </script>
