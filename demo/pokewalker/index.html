@@ -86,7 +86,7 @@
   <p id="status">Loading…</p>
   <details>
     <summary>How to use it</summary>
-    <p>Double tap the closed ball to open it. Swipe sideways for the games, up or down to change who walks with you. The crossed swords on the games ring are <b>BATTLE</b>: QUICK BATTLE against a rival matched to your team, or GYM CHALLENGE against the sixteen Gold Gym Leaders in order, each beaten one a badge for the trainer card. Tap the egg at the top for pet mode: drag to look round, double tap to zoom, stroke the Pokémon, flick the ball, tap the radio, the PC or the console. PWR goes back; BOOT is the other key. In the park (settings, <b>PARK</b>), hold a finger still on your Pokémon to <b>fly</b>: drag to steer (sideways turns, up climbs, down dives), BOOT boosts, C changes the camera, PWR lands. A Water type can <b>swim</b>: at the water's edge (<b>To the lake</b> takes it there) hold BOOT to leap in, drag to steer (up rises, down sinks), BOOT boosts, hold BOOT near the surface to leap out and back in, tap your Pokémon or press C for the next camera, and PWR swims to the bank and leaps out. <b>Walk</b> pretends you are walking, for steps and Watts.</p>
+    <p>Double tap the closed ball to open it. Swipe sideways for the games, up or down to change who walks with you. The crossed swords on the games ring are <b>BATTLE</b>: QUICK BATTLE against a rival matched to your team, or GYM CHALLENGE against the sixteen Gold Gym Leaders in order, each beaten one a badge for the trainer card. Tap the egg at the top for pet mode: drag to look round, double tap to zoom, stroke the Pokémon, flick the ball, tap the radio, the PC or the console. PWR goes back; BOOT is the other key. In the park (settings, <b>PARK</b>), hold a finger still on your Pokémon to <b>fly</b>: drag to steer (sideways turns, up climbs, down dives), BOOT boosts, C changes the camera, PWR lands. A Water type can <b>swim</b>: at the water's edge (<b>To the lake</b> takes it there) hold BOOT to leap in, drag to steer (up rises, down sinks), BOOT boosts, hold BOOT near the surface to leap out and back in, tap your Pokémon or press C for the next camera, and PWR swims to the bank and leaps out. Press BOOT beside a bench and your Pokémon sits on it; steer to stand up. <b>Walk</b> pretends you are walking, for steps and Watts.</p>
     <p>Sound starts with your first tap or key press (browsers keep pages quiet until then). The walker saves itself in this browser as the device saves to its flash: the team, Watts, steps, the bag, pet mode, the Radio's stars and the settings all come back next time.</p>
     <p>Every walker is a trainer, as in the games: an ID No. drawn at its first start, a name (set it above, as the phone setup page does on the device), and the walker's name and ID on every Pokémon it catches. The settings list's <b>TRAINER</b> row shows the trainer card.</p>
     <p>Two things are hardware and are not here: <b>WiFi</b> (the walker's own hotspot and the phone setup page need its radio) and the <b>link cable</b> to a Game Boy, which the Trade Room needs to actually trade. Their screens open, and say there is nothing connected.</p>
@@ -103,7 +103,7 @@ team.txt                         dex numbers to walk with</code></pre>
   </details>
 </main>
 <script type="module">
-import { folderFromFiles, folderFromUrl, species, buildStore } from './sprites.js?v=f4158f6f-1795805886';
+import { folderFromFiles, folderFromUrl, species, buildStore } from './sprites.js?v=f397646f-1796720463';
 
 const screen = document.getElementById('screen');
 const g = screen.getContext('2d');
@@ -166,7 +166,7 @@ function lastError() {
 
 async function boot(folder, label) {
   if (!wasmBytes) {
-    const r = await fetch('pw_pet_wasm.wasm?v=f4158f6f-1795805886');
+    const r = await fetch('pw_pet_wasm.wasm?v=f397646f-1796720463');
     if (!r.ok) throw new Error(`pw_pet_wasm.wasm: ${r.status}`);
     wasmBytes = await r.arrayBuffer();
   }
@@ -277,10 +277,10 @@ async function boot(folder, label) {
   // follower bundle below (a `PW_SHAPE_DIR` workspace's `-WALK-BACK` files).
   if (pw.pw_fly_shape) {
     try {
-      const res = await fetch('shapes/index.json?v=f4158f6f-1795805886');
+      const res = await fetch('shapes/index.json?v=f397646f-1796720463');
       if (res.ok) {
         for (const dex of await res.json()) {
-          const r = await fetch(`shapes/${String(dex).padStart(4, '0')}.pwshape?v=f4158f6f-1795805886`);
+          const r = await fetch(`shapes/${String(dex).padStart(4, '0')}.pwshape?v=f397646f-1796720463`);
           if (r.ok && stage(new Uint8Array(await r.arrayBuffer()))) pw.pw_fly_shape(dex);
         }
       }
@@ -292,10 +292,10 @@ async function boot(folder, label) {
   // its sprite.
   if (pw.pw_swim_views) {
     try {
-      const res = await fetch('shapes/views/index.json?v=f4158f6f-1795805886');
+      const res = await fetch('shapes/views/index.json?v=f397646f-1796720463');
       if (res.ok) {
         for (const dex of await res.json()) {
-          const r = await fetch(`shapes/views/${String(dex).padStart(4, '0')}.pwviews?v=f4158f6f-1795805886`);
+          const r = await fetch(`shapes/views/${String(dex).padStart(4, '0')}.pwviews?v=f397646f-1796720463`);
           if (r.ok && stage(new Uint8Array(await r.arrayBuffer()))) pw.pw_swim_views(dex);
         }
       }
@@ -305,10 +305,10 @@ async function boot(folder, label) {
   // (`software/creatures/`), the pictures only where it has none.
   if (pw.pw_battle_views) {
     try {
-      const res = await fetch('shapes/battle/index.json?v=f4158f6f-1795805886');
+      const res = await fetch('shapes/battle/index.json?v=f397646f-1796720463');
       if (res.ok) {
         for (const dex of await res.json()) {
-          const r = await fetch(`shapes/battle/${String(dex).padStart(4, '0')}.pwviews?v=f4158f6f-1795805886`);
+          const r = await fetch(`shapes/battle/${String(dex).padStart(4, '0')}.pwviews?v=f397646f-1796720463`);
           if (r.ok && stage(new Uint8Array(await r.arrayBuffer()))) pw.pw_battle_views(dex);
         }
       }
