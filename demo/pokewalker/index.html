@@ -103,7 +103,7 @@ team.txt                         dex numbers to walk with</code></pre>
   </details>
 </main>
 <script type="module">
-import { folderFromFiles, folderFromUrl, species, buildStore } from './sprites.js?v=f397646f-1796720463';
+import { folderFromFiles, folderFromUrl, species, buildStore } from './sprites.js?v=e0e2640f-1796725053';
 
 const screen = document.getElementById('screen');
 const g = screen.getContext('2d');
@@ -166,7 +166,7 @@ function lastError() {
 
 async function boot(folder, label) {
   if (!wasmBytes) {
-    const r = await fetch('pw_pet_wasm.wasm?v=f397646f-1796720463');
+    const r = await fetch('pw_pet_wasm.wasm?v=e0e2640f-1796725053');
     if (!r.ok) throw new Error(`pw_pet_wasm.wasm: ${r.status}`);
     wasmBytes = await r.arrayBuffer();
   }
@@ -277,10 +277,10 @@ async function boot(folder, label) {
   // follower bundle below (a `PW_SHAPE_DIR` workspace's `-WALK-BACK` files).
   if (pw.pw_fly_shape) {
     try {
-      const res = await fetch('shapes/index.json?v=f397646f-1796720463');
+      const res = await fetch('shapes/index.json?v=e0e2640f-1796725053');
       if (res.ok) {
         for (const dex of await res.json()) {
-          const r = await fetch(`shapes/${String(dex).padStart(4, '0')}.pwshape?v=f397646f-1796720463`);
+          const r = await fetch(`shapes/${String(dex).padStart(4, '0')}.pwshape?v=e0e2640f-1796725053`);
           if (r.ok && stage(new Uint8Array(await r.arrayBuffer()))) pw.pw_fly_shape(dex);
         }
       }
@@ -292,10 +292,10 @@ async function boot(folder, label) {
   // its sprite.
   if (pw.pw_swim_views) {
     try {
-      const res = await fetch('shapes/views/index.json?v=f397646f-1796720463');
+      const res = await fetch('shapes/views/index.json?v=e0e2640f-1796725053');
       if (res.ok) {
         for (const dex of await res.json()) {
-          const r = await fetch(`shapes/views/${String(dex).padStart(4, '0')}.pwviews?v=f397646f-1796720463`);
+          const r = await fetch(`shapes/views/${String(dex).padStart(4, '0')}.pwviews?v=e0e2640f-1796725053`);
           if (r.ok && stage(new Uint8Array(await r.arrayBuffer()))) pw.pw_swim_views(dex);
         }
       }
@@ -305,10 +305,10 @@ async function boot(folder, label) {
   // (`software/creatures/`), the pictures only where it has none.
   if (pw.pw_battle_views) {
     try {
-      const res = await fetch('shapes/battle/index.json?v=f397646f-1796720463');
+      const res = await fetch('shapes/battle/index.json?v=e0e2640f-1796725053');
       if (res.ok) {
         for (const dex of await res.json()) {
-          const r = await fetch(`shapes/battle/${String(dex).padStart(4, '0')}.pwviews?v=f397646f-1796720463`);
+          const r = await fetch(`shapes/battle/${String(dex).padStart(4, '0')}.pwviews?v=e0e2640f-1796725053`);
           if (r.ok && stage(new Uint8Array(await r.arrayBuffer()))) pw.pw_battle_views(dex);
         }
       }
