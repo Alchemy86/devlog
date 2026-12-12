@@ -251,10 +251,18 @@
   {"dir": "0250-HO-OH", "files": ["maths"]},
   {"dir": "0251-CELEBI", "files": ["maths"]},
   {"dir": "0363-SPHEAL", "files": ["maths"]},
-  {"dir": "0462-MAGNEZONE", "files": ["maths"]}
+  {"dir": "0439-MIME_JR", "files": ["maths"]},
+  {"dir": "0440-HAPPINY", "files": ["maths"]},
+  {"dir": "0462-MAGNEZONE", "files": ["maths"]},
+  {"dir": "0463-LICKILICKY", "files": ["maths"]},
+  {"dir": "0464-RHYPERIOR", "files": ["maths"]},
+  {"dir": "0465-TANGROWTH", "files": ["maths"]},
+  {"dir": "0466-ELECTIVIRE", "files": ["maths"]},
+  {"dir": "0467-MAGMORTAR", "files": ["maths"]}
  ],
  "store": false,
  "maths": true,
+ "surf": true,
  "room": true,
  "world": true,
  "team": ["25 50 110 110", "6 50 153 153", "214 50 155 155", "143 50 235 235", "94 50 135 135", "8 50 134 134 SURF,HYDRO_PUMP,BLIZZARD,BITE"]

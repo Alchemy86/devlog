@@ -75,7 +75,7 @@ export function mathsReader(url) {
 }
 
 export async function folderFromUrl(base, over = {}) {
-  const res = await fetch(`${base}/index.json?v=682767262-1797077061`);
+  const res = await fetch(`${base}/index.json?v=a5add536a-1797119413`);
   if (!res.ok) throw new Error(`${base}/index.json: ${res.status}`);
   const index = await res.json();
   const map = new Map();
@@ -89,19 +89,24 @@ export async function folderFromUrl(base, over = {}) {
       });
     }
   }
-  if (index.store) map.set('dex.store', async () => (await fetch(`${base}/dex.store?v=682767262-1797077061`)).blob());
+  if (index.store) map.set('dex.store', async () => (await fetch(`${base}/dex.store?v=a5add536a-1797119413`)).blob());
   // `maths` is true for a store beside the index, or the URL of one (the portal's /wasm/maths.store, kept once).
   if (index.maths) {
-    const url = over.maths || (typeof index.maths === 'string' ? new URL(index.maths, `${base}/`).href : `${base}/maths.store?v=682767262-1797077061`);
+    const url = over.maths || (typeof index.maths === 'string' ? new URL(index.maths, `${base}/`).href : `${base}/maths.store?v=a5add536a-1797119413`);
     map.set('maths.store', async () => (await fetch(url)).blob());
     // The cries are a store of their own beside it (`maths.cries`), read only for the species a page plays.
-    const criesUrl = over.cries || (typeof index.mathsCries === 'string' ? new URL(index.mathsCries, `${base}/`).href : `${base}/maths.cries?v=682767262-1797077061`);
+    const criesUrl = over.cries || (typeof index.mathsCries === 'string' ? new URL(index.mathsCries, `${base}/`).href : `${base}/maths.cries?v=a5add536a-1797119413`);
     map.mathsFeed = { store: mathsReader(url), cries: mathsReader(criesUrl) };
   }
-  if (index.room) map.set('room/room.bin', async () => (await fetch(`${base}/room/room.bin?v=682767262-1797077061`)).blob());
+  // `surf` is true for the Surfing rider's maths creatures beside the index, or their URL (the portal's /wasm/surf.strip).
+  if (index.surf) {
+    const url = typeof index.surf === 'string' ? new URL(index.surf, `${base}/`).href : `${base}/surf.strip`;
+    map.set('surf.strip', async () => (await fetch(url)).blob());
+  }
+  if (index.room) map.set('room/room.bin', async () => (await fetch(`${base}/room/room.bin?v=a5add536a-1797119413`)).blob());
   // `world` is true for a file beside the index, or the URL of one (the portal's /park/world.bin, kept once).
   if (index.world) {
-    const url = over.world || (typeof index.world === 'string' ? new URL(index.world, `${base}/`).href : `${base}/park/world.bin?v=682767262-1797077061`);
+    const url = over.world || (typeof index.world === 'string' ? new URL(index.world, `${base}/`).href : `${base}/park/world.bin?v=a5add536a-1797119413`);
     map.set('park/world.bin', async () => (await fetch(url)).blob());
   }
   if (index.team) map.set('team.txt', async () => new Blob([index.team.join('\n')]));

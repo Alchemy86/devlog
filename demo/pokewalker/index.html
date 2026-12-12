@@ -93,20 +93,17 @@
     <p>Sound starts with your first tap or key press (browsers keep pages quiet until then). The walker saves itself in this browser as the device saves to its flash: the team, Watts, steps, the bag, pet mode, the Radio's stars and the settings all come back next time.</p>
     <p>Every walker is a trainer, as in the games: an ID No. drawn at its first start, a name (set it above, as the phone setup page does on the device), and the walker's name and ID on every Pokémon it catches. The settings list's <b>TRAINER</b> row shows the trainer card.</p>
     <p>Two things are hardware and are not here: <b>WiFi</b> (the walker's own hotspot and the phone setup page need its radio) and the <b>link cable</b> to a Game Boy, which the Trade Room needs to actually trade. Their screens open, and say there is nothing connected.</p>
-    <p>The creatures here are the demo's own. <b>Load sprite folder</b> takes any folder in this layout, read in your browser and never uploaded:</p>
-    <pre><code>pokemon/0001-NAME/front.png      battle picture (≤96×96)
-pokemon/0001-NAME/front-2.png    second frame (optional)
-pokemon/0001-NAME/walk.png       8 walking frames in a row:
-                                 back, front, left, right ×2
-pokemon/0001-NAME/walk-shiny.png shiny colours (optional)
+    <p>The creatures here are the demo's own, every one drawn in the page from its maths. <b>Load sprite folder</b> takes a folder written by <code>pw-graphics web</code> or <code>web-maths</code>, read in your browser and never uploaded:</p>
+    <pre><code>maths.store                      every species' shapes and keyframes
+maths.cries                      their cries (optional)
+dex.store                        or a dex store: creatures and cries
 room/room.bin                    pet mode's room (optional)
 park/world.bin                   the open world's trees and buildings (optional)
-pokemon/0001-NAME/cry.wav        the cry, 8-bit mono WAV (optional)
 team.txt                         dex numbers to walk with</code></pre>
   </details>
 </main>
 <script type="module">
-import { folderFromFiles, folderFromUrl, species } from './sprites.js?v=682767262-1797077061';
+import { folderFromFiles, folderFromUrl, species } from './sprites.js?v=a5add536a-1797119413';
 
 const pageQuery = new URLSearchParams(location.search);
 // The portal's digital walker (`portal/DIGITAL-WALKERS.md`): the page inside
@@ -115,7 +112,7 @@ const pageQuery = new URLSearchParams(location.search);
 const digital = pageQuery.get('digital') === '1';
 if (digital) document.body.classList.add('digital');
 const PREFIX = digital ? `pw.d.${(pageQuery.get('ns') || 'anon').replace(/[^0-9A-Za-z_-]/g, '')}.` : 'pw.';
-const WASM_URL = (digital && pageQuery.get('wasm')) || 'pw_pet_wasm.wasm?v=682767262-1797077061';
+const WASM_URL = (digital && pageQuery.get('wasm')) || 'pw_pet_wasm.wasm?v=a5add536a-1797119413';
 let digitalRestore = null, digitalNew = false;
 const screen = document.getElementById('screen');
 const g = screen.getContext('2d');
@@ -293,6 +290,9 @@ async function boot(folder, label) {
   if (cloud) {
     try { if (stage(unb64(cloud))) pw.pw_portal_load(); } catch (_) { }
   }
+  // The live world this walker last took (docs/world-editor.md, "The live world"): kept beside the save, so a
+  // start offline is the last good world, not the built-in one.
+  try { const kept = store.get('world', null); if (kept) installWorld(unb64(kept)); } catch (_) { }
   // The rally's ghosts: this walker's best runs and the ones friends sent.
   // The walker's own songs (battle music from the portal's song maker).
   const songs = store.get('songs', null);
@@ -377,6 +377,21 @@ async function boot(folder, label) {
   } else {
     say('That folder has no maths.store or dex.store: write one with pw-graphics web-maths.');
   }
+  // The Surfing rider's maths creatures, read the first time the game wants them.
+  if (folder.has('surf.strip') && pw.pw_surf_wanted) {
+    const w = pw;
+    let fetching = false;
+    const surfPump = setInterval(async () => {
+      if (w !== pw) return clearInterval(surfPump);
+      if (fetching || w.pw_surf_wanted() !== 1) return;
+      fetching = true;
+      try {
+        const strip = new Uint8Array(await (await folder.get('surf.strip')()).arrayBuffer());
+        if (stage(strip)) w.pw_surf_provide();
+        clearInterval(surfPump);
+      } catch (_) { } finally { fetching = false; }
+    }, 500);
+  }
   if (folder.has('room/room.bin')) {
     const room = new Uint8Array(await (await folder.get('room/room.bin')()).arrayBuffer());
     if (stage(room) && pw.pw_load_room() !== 0) say(`That room would not load: ${lastError()}`);
@@ -389,10 +404,10 @@ async function boot(folder, label) {
   // follower bundle below (a `PW_SHAPE_DIR` workspace's `-WALK-BACK` files).
   if (pw.pw_fly_shape) {
     try {
-      const res = await fetch('shapes/index.json?v=682767262-1797077061');
+      const res = await fetch('shapes/index.json?v=a5add536a-1797119413');
       if (res.ok) {
         for (const dex of await res.json()) {
-          const r = await fetch(`shapes/${String(dex).padStart(4, '0')}.pwshape?v=682767262-1797077061`);
+          const r = await fetch(`shapes/${String(dex).padStart(4, '0')}.pwshape?v=a5add536a-1797119413`);
           if (r.ok && stage(new Uint8Array(await r.arrayBuffer()))) pw.pw_fly_shape(dex);
         }
       }
@@ -404,10 +419,10 @@ async function boot(folder, label) {
   // its sprite.
   if (pw.pw_swim_views) {
     try {
-      const res = await fetch('shapes/views/index.json?v=682767262-1797077061');
+      const res = await fetch('shapes/views/index.json?v=a5add536a-1797119413');
       if (res.ok) {
         for (const dex of await res.json()) {
-          const r = await fetch(`shapes/views/${String(dex).padStart(4, '0')}.pwviews?v=682767262-1797077061`);
+          const r = await fetch(`shapes/views/${String(dex).padStart(4, '0')}.pwviews?v=a5add536a-1797119413`);
           if (r.ok && stage(new Uint8Array(await r.arrayBuffer()))) pw.pw_swim_views(dex);
         }
       }
@@ -417,10 +432,10 @@ async function boot(folder, label) {
   // (`software/creatures/`), the pictures only where it has none.
   if (pw.pw_battle_views) {
     try {
-      const res = await fetch('shapes/battle/index.json?v=682767262-1797077061');
+      const res = await fetch('shapes/battle/index.json?v=a5add536a-1797119413');
       if (res.ok) {
         for (const dex of await res.json()) {
-          const r = await fetch(`shapes/battle/${String(dex).padStart(4, '0')}.pwviews?v=682767262-1797077061`);
+          const r = await fetch(`shapes/battle/${String(dex).padStart(4, '0')}.pwviews?v=a5add536a-1797119413`);
           if (r.ok && stage(new Uint8Array(await r.arrayBuffer()))) pw.pw_battle_views(dex);
         }
       }
@@ -564,6 +579,34 @@ async function portalSync(begun = false) {
   } finally {
     syncing = false;
   }
+  void pullWorld();
+}
+
+// -- the live world: the island's editable layers as the portal publishes them --
+// After each sync the walker asks which world version is live and, when it has
+// not got it, fetches its pack and installs it (`pw_world_live`): the park
+// takes it in where it stands. A refused pack changes nothing.
+const WORLD_KEEP_MAX = 600000;
+var worldVersion = 0;
+function installWorld(pack) {
+  if (!pw || !pw.pw_world_live_in || !pw.pw_world_live) return 0;
+  const at = pw.pw_world_live_in(pack.length);
+  new Uint8Array(pw.memory.buffer, at, pack.length).set(pack);
+  const v = pw.pw_world_live();
+  if (v > 0) worldVersion = v;
+  return v;
+}
+async function pullWorld() {
+  if (!portalUsable || !pw) return;
+  try {
+    const now = await (await fetch(`${portalBase}/v1/world/live`, { signal: AbortSignal.timeout(PORTAL_TIMEOUT_MS) })).json();
+    if (!now.version || now.version === worldVersion) return;
+    const pack = new Uint8Array(await (await fetch(`${portalBase}/v1/world/live/pack?version=${now.version}`, { signal: AbortSignal.timeout(4 * PORTAL_TIMEOUT_MS) })).arrayBuffer());
+    if (installWorld(pack) !== now.version || pack.length > WORLD_KEEP_MAX) return;
+    let text = '';
+    for (let i = 0; i < pack.length; i += 8192) text += String.fromCharCode(...pack.subarray(i, i + 8192));
+    store.set('world', btoa(text));
+  } catch (_) { }
 }
 
 // -- sound: the device's speaker, mixed in WebAssembly ------------------------
