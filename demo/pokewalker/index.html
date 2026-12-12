@@ -106,7 +106,7 @@ team.txt                         dex numbers to walk with</code></pre>
   </details>
 </main>
 <script type="module">
-import { folderFromFiles, folderFromUrl, species } from './sprites.js?v=831f42919-1796767379';
+import { folderFromFiles, folderFromUrl, species } from './sprites.js?v=682767262-1797077061';
 
 const pageQuery = new URLSearchParams(location.search);
 // The portal's digital walker (`portal/DIGITAL-WALKERS.md`): the page inside
@@ -115,7 +115,7 @@ const pageQuery = new URLSearchParams(location.search);
 const digital = pageQuery.get('digital') === '1';
 if (digital) document.body.classList.add('digital');
 const PREFIX = digital ? `pw.d.${(pageQuery.get('ns') || 'anon').replace(/[^0-9A-Za-z_-]/g, '')}.` : 'pw.';
-const WASM_URL = (digital && pageQuery.get('wasm')) || 'pw_pet_wasm.wasm?v=831f42919-1796767379';
+const WASM_URL = (digital && pageQuery.get('wasm')) || 'pw_pet_wasm.wasm?v=682767262-1797077061';
 let digitalRestore = null, digitalNew = false;
 const screen = document.getElementById('screen');
 const g = screen.getContext('2d');
@@ -189,6 +189,66 @@ function mathsRest(w) {
     else w.pw_maths_commit();
   };
   setTimeout(slice, 0);
+}
+
+// Reads these species' records and cries (HTTP range requests, `sprites.js`) and
+// hands them to the walker's wasm `w`, which draws each from them. A species'
+// cry is only read when the cries store is there.
+async function mathsHold(w, feed, dexes) {
+  const stageFor = bytes => {
+    const at = w.pw_pet_pack(bytes.length);
+    if (at === 0) return false;
+    new Uint8Array(w.memory.buffer, at, bytes.length).set(bytes);
+    return true;
+  };
+  const [records, cries] = await Promise.all([feed.store.read(dexes), feed.cries.read(dexes).catch(() => new Map())]);
+  for (const [dex, rec] of records) if (stageFor(rec)) w.pw_maths_record(dex);
+  for (const [dex, rec] of cries) if (stageFor(rec)) w.pw_maths_cry(dex);
+  return records.size;
+}
+
+// Species the walker went looking for and did not have yet (an opponent, a wild
+// Pokemon): read, drawn and laid out as they are asked for, ahead of the rest.
+let pumpBusy = false;
+async function mathsPump(w, feed, head, tried) {
+  if (pumpBusy || w !== pw) return;
+  pumpBusy = true;
+  try {
+    const wanted = [];
+    for (let i = 0; i < 64; i++) {
+      const dex = w.pw_maths_missed();
+      if (dex === 0) break;
+      if (tried.has(dex) || !head.dexes.has(dex)) continue;
+      tried.add(dex);
+      wanted.push(dex);
+    }
+    if (wanted.length) {
+      await mathsHold(w, feed, wanted);
+      for (const dex of wanted) w.pw_maths_want(dex);
+      w.pw_maths_commit();
+    }
+  } catch (_) { } finally { pumpBusy = false; }
+}
+
+// The rest of the store, a few species at a time behind the first frame, each
+// batch drawn in small slices between frames, and laid out when the last is in.
+async function mathsRestLazy(w, feed) {
+  const head = await feed.store.index();
+  const all = [...head.dexes].sort((a, b) => a - b);
+  let n = 2;
+  for (let at = 0; at < all.length; at += 16) {
+    if (w !== pw) return;
+    await mathsHold(w, feed, all.slice(at, at + 16));
+    for (;;) {
+      const t = performance.now();
+      const left = w.pw_maths_idle(n);
+      n = Math.max(1, Math.round(n * 6 / Math.max(performance.now() - t, 0.5)));
+      if (left === 0) break;
+      await new Promise(r => setTimeout(r, 0));
+    }
+    await new Promise(r => setTimeout(r, 0));
+  }
+  w.pw_maths_commit();
 }
 
 async function boot(folder, label) {
@@ -287,7 +347,20 @@ async function boot(folder, label) {
       pw.pw_team_moves(pw.pw_team_len() - 1);
     }
   }
-  if (folder.has('maths.store')) {
+  if (folder.mathsFeed) {
+    say('Loading the creatures…');
+    const feed = folder.mathsFeed;
+    const head = await feed.store.index();
+    if (stage(head.bytes) && pw.pw_maths_index() === 0) {
+      // Only the team's species are read before the first frame; the rest follow behind it.
+      await mathsHold(pw, feed, team.slice(0, 6));
+      for (const dex of team.slice(0, 6)) pw.pw_maths_want(dex);
+      pw.pw_maths_want_team();
+      pw.pw_maths_commit();
+      mathsRestLazy(pw, feed).catch(() => {});
+      if (pw.pw_maths_missed) { const tried = new Set(), w = pw; setInterval(() => mathsPump(w, feed, head, tried), 400); }
+    } else say(`Those creatures would not load: ${lastError()}`);
+  } else if (folder.has('maths.store')) {
     say('Loading the creatures…');
     const store = new Uint8Array(await (await folder.get('maths.store')()).arrayBuffer());
     if (stage(store) && pw.pw_maths_load() === 0) {
@@ -316,10 +389,10 @@ async function boot(folder, label) {
   // follower bundle below (a `PW_SHAPE_DIR` workspace's `-WALK-BACK` files).
   if (pw.pw_fly_shape) {
     try {
-      const res = await fetch('shapes/index.json?v=831f42919-1796767379');
+      const res = await fetch('shapes/index.json?v=682767262-1797077061');
       if (res.ok) {
         for (const dex of await res.json()) {
-          const r = await fetch(`shapes/${String(dex).padStart(4, '0')}.pwshape?v=831f42919-1796767379`);
+          const r = await fetch(`shapes/${String(dex).padStart(4, '0')}.pwshape?v=682767262-1797077061`);
           if (r.ok && stage(new Uint8Array(await r.arrayBuffer()))) pw.pw_fly_shape(dex);
         }
       }
@@ -331,10 +404,10 @@ async function boot(folder, label) {
   // its sprite.
   if (pw.pw_swim_views) {
     try {
-      const res = await fetch('shapes/views/index.json?v=831f42919-1796767379');
+      const res = await fetch('shapes/views/index.json?v=682767262-1797077061');
       if (res.ok) {
         for (const dex of await res.json()) {
-          const r = await fetch(`shapes/views/${String(dex).padStart(4, '0')}.pwviews?v=831f42919-1796767379`);
+          const r = await fetch(`shapes/views/${String(dex).padStart(4, '0')}.pwviews?v=682767262-1797077061`);
           if (r.ok && stage(new Uint8Array(await r.arrayBuffer()))) pw.pw_swim_views(dex);
         }
       }
@@ -344,10 +417,10 @@ async function boot(folder, label) {
   // (`software/creatures/`), the pictures only where it has none.
   if (pw.pw_battle_views) {
     try {
-      const res = await fetch('shapes/battle/index.json?v=831f42919-1796767379');
+      const res = await fetch('shapes/battle/index.json?v=682767262-1797077061');
       if (res.ok) {
         for (const dex of await res.json()) {
-          const r = await fetch(`shapes/battle/${String(dex).padStart(4, '0')}.pwviews?v=831f42919-1796767379`);
+          const r = await fetch(`shapes/battle/${String(dex).padStart(4, '0')}.pwviews?v=682767262-1797077061`);
           if (r.ok && stage(new Uint8Array(await r.arrayBuffer()))) pw.pw_battle_views(dex);
         }
       }
@@ -850,7 +923,7 @@ document.getElementById('erase').addEventListener('click', () => {
 
 (async () => {
   try {
-    current = await folderFromUrl(new URL('sprites', location.href).href.replace(/\/$/, ''));
+    current = await folderFromUrl(new URL('sprites', location.href).href.replace(/\/$/, ''), { maths: pageQuery.get('maths'), cries: pageQuery.get('cries'), world: pageQuery.get('world') });
     currentLabel = digital ? 'Your walker' : 'Demo creatures';
   } catch (_) {
     current = null;
@@ -962,10 +1035,18 @@ async function starterPictures(setupPw) {
     const dexes = [...html.matchAll(/src="\/s\/(\d+)\.png"/g)].map(m => Number(m[1]));
     const have = current && current.get('maths.store');
     if (!have) return out;
-    const bytes = new Uint8Array(await (await have()).arrayBuffer());
-    const at = setupPw.pw_pet_pack(bytes.length);
-    new Uint8Array(setupPw.memory.buffer, at, bytes.length).set(bytes);
-    if (setupPw.pw_maths_load() !== 0) return out;
+    if (current.mathsFeed) {
+      const head = await current.mathsFeed.store.index();
+      const at = setupPw.pw_pet_pack(head.bytes.length);
+      new Uint8Array(setupPw.memory.buffer, at, head.bytes.length).set(head.bytes);
+      if (setupPw.pw_maths_index() !== 0) return out;
+      await mathsHold(setupPw, current.mathsFeed, dexes);
+    } else {
+      const bytes = new Uint8Array(await (await have()).arrayBuffer());
+      const at = setupPw.pw_pet_pack(bytes.length);
+      new Uint8Array(setupPw.memory.buffer, at, bytes.length).set(bytes);
+      if (setupPw.pw_maths_load() !== 0) return out;
+    }
     for (const dex of dexes) {
       if (setupPw.pw_maths_want(dex) !== 0) continue;
       const wh = setupPw.pw_maths_picture(dex, 0);
