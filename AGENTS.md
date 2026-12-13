@@ -453,7 +453,7 @@ Root-level pages that accumulate rather than being published once. Each is linke
   the battle menu screenshot; the actual captured frame shows an ordinary-looking menu and
   a full HP bar, so the page was corrected to describe only what the screenshot shows).
 - `pokemon-piano.html` (added 2026-12-13) — sheet music per tune, one `<section id>` each
-  (`#route-2`, `#wild-battle`; the YouTube piano shorts link to these anchors, so never
+  (`#route-2`, `#trainer-battle`, `#wild-battle`; the YouTube piano shorts link to these anchors, so never
   rename them). The SVGs in `assets/img/piano/` and the MusicXML in `assets/sheet/` are
   engraved by the pokewalker repo's `software/pw-shorts/tools/piano/sheet.py` from notes
   decoded out of the ROM; regenerate there and copy over, never hand-edit. Each SVG carries
