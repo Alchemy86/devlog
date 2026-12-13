@@ -8,12 +8,12 @@ permalink: /pokemon-piano.html
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pokémon on piano — devlog</title>
-  <meta name="description" content="Sheet music for classic Pokémon Red and Blue tunes, both hands with chords above, read straight out of the cartridge's own music data.">
+  <meta name="description" content="Learn classic Pokémon Red and Blue tunes on piano: an easy version and the full arrangement, broken into short sections with both hands shown, plus printable sheet music and PDFs.">
   <meta name="color-scheme" content="light dark">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Pokémon on piano">
-  <meta property="og:description" content="Sheet music for the Route 1 and 2 theme, the trainer battle and the wild battle theme from Pokémon Red and Blue, both hands, chords above.">
+  <meta property="og:description" content="Easy and full piano sheet music for the Route 1 and 2 theme, the trainer battle and the wild battle from Pokémon Red and Blue, step by step and printable.">
   <meta property="og:url" content="https://alchemy86.github.io/devlog/pokemon-piano.html">
 
   <meta property="og:image" content="https://alchemy86.github.io/devlog/assets/img/brand/devlog-og.png">
@@ -54,83 +54,106 @@ permalink: /pokemon-piano.html
   <main class="container">
 
     <section class="page-hero">
-      <p class="eyebrow">Standing page · Gen 1 cartridge</p>
+      <p class="eyebrow">Standing page · Gen 1 cartridge · sheet music</p>
       <h1>Pokémon on piano.</h1>
       <p class="lead">
-        Sheet music for the tunes everyone hums, both hands, chords above. Every note comes
-        out of the cartridge's own music data, then gets played back through our emulator to
-        check it against the game, so what you play is what the Game Boy plays.
+        The tunes everyone hums, ready to learn. Each one comes two ways: an easy version with
+        the letter under every note, and the full arrangement as the Game Boy plays it. Then the
+        song is split into short sections, each shown hand by hand and together, with a tip for
+        the tricky bit. Print this page and you get clean sheets, one tune per page.
       </p>
       <div class="hero-facts">
-        <span>Cartridge <b>Pokémon Blue</b>, USA/Europe</span>
-        <span>SHA-1 <b class="lc">d7037c83…d4c48ce2</b></span>
-        <span><b>3</b> tunes</span>
+        <span><b>{{ site.data.piano.tunes.size }}</b> tunes</span>
+        <span>Easy and full <b>PDFs</b></span>
+        <span>From <b>Pokémon Red &amp; Blue</b></span>
         <span>Updated <b>13 Dec 2026</b></span>
       </div>
     </section>
 
-    <section id="route-2">
-      <h2>Route 1 &amp; Route 2</h2>
+    <section class="no-print">
+      <div class="toc">
+        <p class="eyebrow">Tunes</p>
+        <ol>
+          {% for t in site.data.piano.tunes %}<li><a href="#{{ t.anchor }}">{{ t.name }}</a> <span class="muted">· easy PDF, full PDF</span></li>
+          {% endfor %}
+        </ol>
+      </div>
       <div class="prose">
+        <h3>How to use these</h3>
         <p>
-          Route 2 has no song of its own. The cartridge's map table gives it the Route 1
-          theme, so learn this and you have both. Twelve bars in D major at a quarter note
-          of 126, then it loops. The right hand is the game's melody, the left hand its bass
-          line; the chords are read from all three of the game's channels at once.
+          Start with the easy version: the right hand plays the tune, the left hand one note per
+          half bar. Under every note is its letter, so you can find it before you can read it.
+          The keyboard picture shows where each hand lives. Learn one section at a time, each hand
+          on its own first, then together, slowly. Speed comes last.
         </p>
       </div>
-      <figure class="scrollfig" style="max-width:none; overflow-x:auto;">
-        <img src="assets/img/piano/route-2-theme.svg" alt="Sheet music for the Route 1 and Route 2 theme from Pokémon Red and Blue: twelve bars for piano, right hand on the treble staff, left hand on the bass staff, chord names above." style="width:100%; min-width:760px; box-sizing:border-box; background:#fff; padding:12px; border-radius:6px;">
-        <figcaption>Route 1 &amp; Route 2, for piano. <a href="assets/sheet/route-2-theme.musicxml">MusicXML</a> to open in MuseScore or any notation app.</figcaption>
-      </figure>
     </section>
 
-    <section id="trainer-battle">
-      <h2>Trainer battle</h2>
+    {% for t in site.data.piano.tunes %}
+    <section id="{{ t.anchor }}" class="tune">
+      <h2>{{ t.name }}</h2>
       <div class="prose">
-        <p>
-          The one that starts when a trainer's eyes meet yours. Two bars of falling chromatic
-          run, the three-note riff that everyone knows, then a 59-bar loop at a quarter note of
-          171, in B minor. The right hand is the game's lead line an octave up, the left hand
-          its bass as written.
-        </p>
-        <p>
-          The runs in the middle of the loop climb and fall by semitone for eight bars. Play
-          them with the same three fingers over and over and they stop being scary.
-        </p>
+        <p>{{ t.about }}</p>
       </div>
-      <figure class="scrollfig" style="max-width:none; overflow-x:auto;">
-        <img src="assets/img/piano/trainer-battle-theme.svg" alt="Sheet music for the trainer battle theme from Pokémon Red and Blue: a ten-bar intro then a repeated 59-bar loop for piano, both hands, chord names above." style="width:100%; min-width:760px; box-sizing:border-box; background:#fff; padding:12px; border-radius:6px;">
-        <figcaption>Trainer battle, for piano. The repeat sign marks the loop. <a href="assets/sheet/trainer-battle-theme.musicxml">MusicXML</a>.</figcaption>
-      </figure>
-    </section>
 
-    <section id="wild-battle">
-      <h2>Wild Pokémon battle</h2>
-      <div class="prose">
-        <p>
-          The one before every wild encounter. Ten bars of intro, the falling chromatic run
-          and the hits that follow it, then a 24-bar loop at a quarter note of 184. The right hand
-          takes the intro's top line, then the melody an octave down so both hands sit close
-          together; the left hand is the bass an octave down.
-        </p>
-        <p>
-          The run is the hard part. Learn it slowly in pairs of notes, then join them up.
-        </p>
-      </div>
-      <figure class="scrollfig" style="max-width:none; overflow-x:auto;">
-        <img src="assets/img/piano/wild-battle-theme.svg" alt="Sheet music for the wild Pokémon battle theme from Pokémon Red and Blue: a ten-bar intro then a repeated 24-bar loop for piano, both hands, chord names above." style="width:100%; min-width:760px; box-sizing:border-box; background:#fff; padding:12px; border-radius:6px;">
-        <figcaption>Wild Pokémon battle, for piano. The repeat sign marks the loop. <a href="assets/sheet/wild-battle-theme.musicxml">MusicXML</a>.</figcaption>
+      <dl class="spec">
+        <dt>Right hand</dt><dd>{{ t.right_hand[0] }} to {{ t.right_hand[1] }}</dd>
+        <dt>Left hand</dt><dd>{{ t.left_hand[0] }} to {{ t.left_hand[1] }}{% if t.easy_left_hand[0] != t.left_hand[0] or t.easy_left_hand[1] != t.left_hand[1] %} (easy: {{ t.easy_left_hand[0] }} to {{ t.easy_left_hand[1] }}){% endif %}</dd>
+        <dt>Tempo</dt><dd>♩ = {{ t.bpm }} in the game. Start at {{ t.start_bpm }}.</dd>
+        <dt>Key</dt><dd>{{ t.key }}</dd>
+        <dt>Length</dt><dd>{{ t.bars }} bars{% if t.loop_bar %}, looping back to bar {{ t.loop_bar }}{% else %}, then round again{% endif %}</dd>
+        <dt>Music</dt><dd>{{ t.composer }}</dd>
+      </dl>
+
+      <figure class="narrow">
+        <img src="{{ t.keyboard }}" alt="A piano keyboard with the right hand's keys, {{ t.right_hand[0] }} to {{ t.right_hand[1] }}, in pink and the left hand's, {{ t.left_hand[0] }} to {{ t.left_hand[1] }}, in blue, middle C marked." style="width:100%; background:#fff; padding:10px; border-radius:6px; box-sizing:border-box;">
+        <figcaption>Where your hands go. Pink keys are the right hand's, blue the left's.</figcaption>
       </figure>
+
+      <p class="downloads">
+        <a href="{{ t.easy_pdf }}">Easy version, PDF</a> ({{ t.easy_pages }} {% if t.easy_pages == 1 %}page{% else %}pages{% endif %})
+        · <a href="{{ t.full_pdf }}">Full arrangement, PDF</a> ({{ t.full_pages }} {% if t.full_pages == 1 %}page{% else %}pages{% endif %})
+        · MusicXML: <a href="{{ t.easy_xml }}">easy</a>, <a href="{{ t.full_xml }}">full</a>{% if t.short_url != "" %}
+        · <a href="{{ t.short_url }}">Watch it played</a>{% endif %}
+      </p>
+
+      <h3>The easy version</h3>
+      <figure class="scrollfig" style="max-width:none; overflow-x:auto;">
+        <img loading="lazy" src="{{ t.easy_svg }}" alt="Easy piano sheet music for {{ t.name }}: the tune in the right hand, one bass note per half bar in the left, the letter under every note, chords above." style="width:100%; min-width:760px; box-sizing:border-box; background:#fff; padding:12px; border-radius:6px;">
+      </figure>
+
+      <h3>Step by step</h3>
+      {% for p in t.parts %}
+      <div class="part">
+        <h4>{{ p.name }} <span class="muted">· bars {{ p.bars[0] }}–{{ p.bars[1] }}</span></h4>
+        <p>{{ p.tip }}</p>
+        <div class="part-hands">
+          <figure><figcaption>Right hand</figcaption><img loading="lazy" src="{{ p.rh }}" alt="{{ t.name }}, {{ p.name }}, right hand, letters under the notes."></figure>
+          <figure><figcaption>Left hand</figcaption><img loading="lazy" src="{{ p.lh }}" alt="{{ t.name }}, {{ p.name }}, left hand, letters under the notes."></figure>
+        </div>
+        <figure class="part-both"><figcaption>Together</figcaption><img loading="lazy" src="{{ p.both }}" alt="{{ t.name }}, {{ p.name }}, both hands together."></figure>
+      </div>
+      {% endfor %}
+
+      <h3>The full arrangement</h3>
+      <figure class="scrollfig" style="max-width:none; overflow-x:auto;">
+        <img loading="lazy" src="{{ t.full_svg }}" alt="Full piano sheet music for {{ t.name }}, both hands, chords above." style="width:100%; min-width:760px; box-sizing:border-box; background:#fff; padding:12px; border-radius:6px;">
+      </figure>
+
+      <div class="print-sheet">
+        {% for pg in t.print_pages %}<img src="{{ pg }}" alt="{{ t.name }}, full arrangement, page {{ forloop.index }}.">
+        {% endfor %}
+      </div>
     </section>
+    {% endfor %}
 
     <section>
       <div class="provenance">
         <p>
-          <strong>Where these come from.</strong> The notes, lengths and tempo are decoded
-          from Pokémon Blue's own sound-engine data and checked against the game playing the
-          same song on <a href="projects/terminalgb.html">TerminalGB</a>. Red builds its music
-          from the same data. The piano arrangement and the chord names are ours.
+          <strong>Where these come from.</strong> The notes, lengths and tempo are read out of
+          Pokémon Blue's own sound data and checked against the game playing the same song on
+          <a href="projects/terminalgb.html">TerminalGB</a>. Red builds its music from the same
+          data. The piano arrangements, the easy versions and the chord names are ours.
         </p>
         <p>
           <strong>The music.</strong> Composed by Junichi Masuda for Pokémon Red and Blue

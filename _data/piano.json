@@ -1,0 +1,331 @@
+{
+ "tunes": [
+  {
+   "anchor": "route-2",
+   "name": "Route 1 & Route 2",
+   "about": "Route 2 has no song of its own: the cartridge gives it the Route 1 theme, so learn this and you have both. Twelve bars that loop, bright and bouncy, and the friendliest of the three to start with.",
+   "start_bpm": 80,
+   "short_url": "",
+   "bpm": 126,
+   "key": "D major",
+   "bars": 12,
+   "loop_bar": null,
+   "composer": "Junichi Masuda",
+   "right_hand": [
+    "A4",
+    "E6"
+   ],
+   "left_hand": [
+    "G3",
+    "D4"
+   ],
+   "easy_right_hand": [
+    "A4",
+    "E6"
+   ],
+   "easy_left_hand": [
+    "G3",
+    "D4"
+   ],
+   "keyboard": "assets/piano/route-2-theme/keyboard.svg",
+   "easy_svg": "assets/piano/route-2-theme/easy.svg",
+   "full_svg": "assets/piano/route-2-theme/full.svg",
+   "easy_pdf": "assets/piano/route-2-theme/easy.pdf",
+   "full_pdf": "assets/piano/route-2-theme/full.pdf",
+   "easy_pages": 1,
+   "full_pages": 1,
+   "easy_xml": "assets/piano/route-2-theme/easy.musicxml",
+   "full_xml": "assets/piano/route-2-theme/full.musicxml",
+   "print_pages": [
+    "assets/piano/route-2-theme/print-01.svg"
+   ],
+   "parts": [
+    {
+     "name": "A",
+     "bars": [
+      1,
+      4
+     ],
+     "tip": "The right hand repeats one idea: two quick pick-up notes, then the same note three times. Get the D-E-F# pick-up smooth before anything else; it keeps coming back.",
+     "rh": "assets/piano/route-2-theme/parts/01-rh.svg",
+     "lh": "assets/piano/route-2-theme/parts/01-lh.svg",
+     "both": "assets/piano/route-2-theme/parts/01-both.svg"
+    },
+    {
+     "name": "A again",
+     "bars": [
+      5,
+      8
+     ],
+     "tip": "Same start as A, a different ending. Play A and this one back to back and listen for where they split, in bar 7.",
+     "rh": "assets/piano/route-2-theme/parts/02-rh.svg",
+     "lh": "assets/piano/route-2-theme/parts/02-lh.svg",
+     "both": "assets/piano/route-2-theme/parts/02-both.svg"
+    },
+    {
+     "name": "B",
+     "bars": [
+      9,
+      12
+     ],
+     "tip": "The tune climbs higher here and the left hand slows to two notes a bar. Let the long bass notes ring and give the right hand all your attention.",
+     "rh": "assets/piano/route-2-theme/parts/03-rh.svg",
+     "lh": "assets/piano/route-2-theme/parts/03-lh.svg",
+     "both": "assets/piano/route-2-theme/parts/03-both.svg"
+    }
+   ]
+  },
+  {
+   "anchor": "trainer-battle",
+   "name": "Battle! Trainer",
+   "about": "The one that starts when a trainer's eyes meet yours. Two bars of falling run, the riff everyone knows, then a long loop in B minor. The full arrangement is a real workout; the easy version keeps the tune and drops the flurries.",
+   "start_bpm": 100,
+   "short_url": "",
+   "bpm": 171,
+   "key": "B minor",
+   "bars": 69,
+   "loop_bar": 11,
+   "composer": "Junichi Masuda",
+   "right_hand": [
+    "F#4",
+    "G6"
+   ],
+   "left_hand": [
+    "G2",
+    "B3"
+   ],
+   "easy_right_hand": [
+    "F#4",
+    "G6"
+   ],
+   "easy_left_hand": [
+    "G2",
+    "F#3"
+   ],
+   "keyboard": "assets/piano/trainer-battle-theme/keyboard.svg",
+   "easy_svg": "assets/piano/trainer-battle-theme/easy.svg",
+   "full_svg": "assets/piano/trainer-battle-theme/full.svg",
+   "easy_pdf": "assets/piano/trainer-battle-theme/easy.pdf",
+   "full_pdf": "assets/piano/trainer-battle-theme/full.pdf",
+   "easy_pages": 3,
+   "full_pages": 3,
+   "easy_xml": "assets/piano/trainer-battle-theme/easy.musicxml",
+   "full_xml": "assets/piano/trainer-battle-theme/full.musicxml",
+   "print_pages": [
+    "assets/piano/trainer-battle-theme/print-01.svg",
+    "assets/piano/trainer-battle-theme/print-02.svg",
+    "assets/piano/trainer-battle-theme/print-03.svg"
+   ],
+   "parts": [
+    {
+     "name": "Intro",
+     "bars": [
+      1,
+      2
+     ],
+     "tip": "A zigzag that slips down a semitone at a time, black keys and white. Use fingers 3-2-1 and let the thumb tuck under. Start at half speed.",
+     "rh": "assets/piano/trainer-battle-theme/parts/01-rh.svg",
+     "lh": "assets/piano/trainer-battle-theme/parts/01-lh.svg",
+     "both": "assets/piano/trainer-battle-theme/parts/01-both.svg"
+    },
+    {
+     "name": "The riff",
+     "bars": [
+      3,
+      10
+     ],
+     "tip": "Three notes, D-E-F, long, long, short. Count in eighths, 1-2-3 4-5-6 7-8, and play on 1, 4 and 7. Once it's in your fingers, the rest of the song leans on it.",
+     "rh": "assets/piano/trainer-battle-theme/parts/02-rh.svg",
+     "lh": "assets/piano/trainer-battle-theme/parts/02-lh.svg",
+     "both": "assets/piano/trainer-battle-theme/parts/02-both.svg"
+    },
+    {
+     "name": "Melody A",
+     "bars": [
+      11,
+      18
+     ],
+     "tip": "The left hand rocks between two notes on every eighth. Practise it alone until it's automatic, then lay the tune on top.",
+     "rh": "assets/piano/trainer-battle-theme/parts/03-rh.svg",
+     "lh": "assets/piano/trainer-battle-theme/parts/03-lh.svg",
+     "both": "assets/piano/trainer-battle-theme/parts/03-both.svg"
+    },
+    {
+     "name": "Melody B",
+     "bars": [
+      19,
+      26
+     ],
+     "tip": "Quick four-note runs link the longer notes. Slow them right down and play each run as one gesture, not four notes.",
+     "rh": "assets/piano/trainer-battle-theme/parts/04-rh.svg",
+     "lh": "assets/piano/trainer-battle-theme/parts/04-lh.svg",
+     "both": "assets/piano/trainer-battle-theme/parts/04-both.svg"
+    },
+    {
+     "name": "The runs",
+     "bars": [
+      27,
+      34
+     ],
+     "tip": "Eight bars of semitones up and down. Same fingering as the intro. If it falls apart, drop to the easy version for these bars and come back later.",
+     "rh": "assets/piano/trainer-battle-theme/parts/05-rh.svg",
+     "lh": "assets/piano/trainer-battle-theme/parts/05-lh.svg",
+     "both": "assets/piano/trainer-battle-theme/parts/05-both.svg"
+    },
+    {
+     "name": "Theme C",
+     "bars": [
+      35,
+      41
+     ],
+     "tip": "The right hand bounces between two notes. Keep the wrist loose and let it rock rather than pressing each key.",
+     "rh": "assets/piano/trainer-battle-theme/parts/06-rh.svg",
+     "lh": "assets/piano/trainer-battle-theme/parts/06-lh.svg",
+     "both": "assets/piano/trainer-battle-theme/parts/06-both.svg"
+    },
+    {
+     "name": "Arpeggios",
+     "bars": [
+      42,
+      49
+     ],
+     "tip": "Broken chords, three notes each, in the right hand. Hold the chord shape under your fingers and just roll through it.",
+     "rh": "assets/piano/trainer-battle-theme/parts/07-rh.svg",
+     "lh": "assets/piano/trainer-battle-theme/parts/07-lh.svg",
+     "both": "assets/piano/trainer-battle-theme/parts/07-both.svg"
+    },
+    {
+     "name": "Long notes",
+     "bars": [
+      50,
+      61
+     ],
+     "tip": "Long notes, then a run of repeated Es. Count the long ones out in full; it's easy to cut them short when you're excited.",
+     "rh": "assets/piano/trainer-battle-theme/parts/08-rh.svg",
+     "lh": "assets/piano/trainer-battle-theme/parts/08-lh.svg",
+     "both": "assets/piano/trainer-battle-theme/parts/08-both.svg"
+    },
+    {
+     "name": "Way home",
+     "bars": [
+      62,
+      69
+     ],
+     "tip": "Quick wiggles that lead back to the top. Aim for the last note of each group and let the ones in between take care of themselves.",
+     "rh": "assets/piano/trainer-battle-theme/parts/09-rh.svg",
+     "lh": "assets/piano/trainer-battle-theme/parts/09-lh.svg",
+     "both": "assets/piano/trainer-battle-theme/parts/09-both.svg"
+    }
+   ]
+  },
+  {
+   "anchor": "wild-battle",
+   "name": "Battle! Wild Pokémon",
+   "about": "The one before every wild encounter. A falling run, eight bars of long stabs, then a melody that sits over a driving left hand. The easy version is a good first battle theme.",
+   "start_bpm": 100,
+   "short_url": "",
+   "bpm": 184,
+   "key": "written in C, with flats",
+   "bars": 34,
+   "loop_bar": 11,
+   "composer": "Junichi Masuda",
+   "right_hand": [
+    "E3",
+    "Db5"
+   ],
+   "left_hand": [
+    "Bb2",
+    "Bb3"
+   ],
+   "easy_right_hand": [
+    "E3",
+    "Db5"
+   ],
+   "easy_left_hand": [
+    "Bb2",
+    "Ab3"
+   ],
+   "keyboard": "assets/piano/wild-battle-theme/keyboard.svg",
+   "easy_svg": "assets/piano/wild-battle-theme/easy.svg",
+   "full_svg": "assets/piano/wild-battle-theme/full.svg",
+   "easy_pdf": "assets/piano/wild-battle-theme/easy.pdf",
+   "full_pdf": "assets/piano/wild-battle-theme/full.pdf",
+   "easy_pages": 1,
+   "full_pages": 2,
+   "easy_xml": "assets/piano/wild-battle-theme/easy.musicxml",
+   "full_xml": "assets/piano/wild-battle-theme/full.musicxml",
+   "print_pages": [
+    "assets/piano/wild-battle-theme/print-01.svg",
+    "assets/piano/wild-battle-theme/print-02.svg"
+   ],
+   "parts": [
+    {
+     "name": "Intro",
+     "bars": [
+      1,
+      2
+     ],
+     "tip": "Pairs of notes falling by semitone. Group them in twos and it stops looking like sixteen separate notes.",
+     "rh": "assets/piano/wild-battle-theme/parts/01-rh.svg",
+     "lh": "assets/piano/wild-battle-theme/parts/01-lh.svg",
+     "both": "assets/piano/wild-battle-theme/parts/01-both.svg"
+    },
+    {
+     "name": "The stabs",
+     "bars": [
+      3,
+      10
+     ],
+     "tip": "Long notes over a busy left hand. The left hand is the hard part here: practise its pattern alone first.",
+     "rh": "assets/piano/wild-battle-theme/parts/02-rh.svg",
+     "lh": "assets/piano/wild-battle-theme/parts/02-lh.svg",
+     "both": "assets/piano/wild-battle-theme/parts/02-both.svg"
+    },
+    {
+     "name": "Lead-in",
+     "bars": [
+      11,
+      12
+     ],
+     "tip": "Two bars that set up the melody. Keep them quiet so the melody has somewhere to go.",
+     "rh": "assets/piano/wild-battle-theme/parts/03-rh.svg",
+     "lh": "assets/piano/wild-battle-theme/parts/03-lh.svg",
+     "both": "assets/piano/wild-battle-theme/parts/03-both.svg"
+    },
+    {
+     "name": "Melody",
+     "bars": [
+      13,
+      22
+     ],
+     "tip": "The tune most people hum. Sing it as you play: if you can sing the shape, your fingers will find it.",
+     "rh": "assets/piano/wild-battle-theme/parts/04-rh.svg",
+     "lh": "assets/piano/wild-battle-theme/parts/04-lh.svg",
+     "both": "assets/piano/wild-battle-theme/parts/04-both.svg"
+    },
+    {
+     "name": "Bridge",
+     "bars": [
+      23,
+      30
+     ],
+     "tip": "Big leaps in the right hand. Look ahead to the next note while the current one is still sounding.",
+     "rh": "assets/piano/wild-battle-theme/parts/05-rh.svg",
+     "lh": "assets/piano/wild-battle-theme/parts/05-lh.svg",
+     "both": "assets/piano/wild-battle-theme/parts/05-both.svg"
+    },
+    {
+     "name": "Turnaround",
+     "bars": [
+      31,
+      34
+     ],
+     "tip": "The last four bars before it loops. Hold the final notes their full length so the loop lands cleanly.",
+     "rh": "assets/piano/wild-battle-theme/parts/06-rh.svg",
+     "lh": "assets/piano/wild-battle-theme/parts/06-lh.svg",
+     "both": "assets/piano/wild-battle-theme/parts/06-both.svg"
+    }
+   ]
+  }
+ ]
+}
