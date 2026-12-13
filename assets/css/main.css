@@ -1353,7 +1353,8 @@ body:has(.shelf-detail:target) { overflow: hidden; }
 @media print {
   @page { margin: 8mm; }
   html, body { background: #fff !important; color: #000 !important; }
-  .masthead, .site-footer, .page-hero, .no-print, .provenance, .backlink { display: none !important; }
+  .masthead, .site-footer, .page-hero, .no-print, .provenance, .backlink, main > section:not(.tune) { display: none !important; }
+  main.container { padding: 0; margin: 0; }
   .tune > :not(.print-sheet) { display: none !important; }
   .tune { break-before: page; margin: 0; padding: 0; }
   .tune:first-of-type { break-before: auto; }
