@@ -1333,7 +1333,7 @@ body:has(.shelf-detail:target) { overflow: hidden; }
 
 /* ============================================================================
    Sheet music (added 2026-12-13, pokemon-piano.html)
-   A tune's practice sections: each hand on its own side by side, then both,
+   A tune's practice sections: each hand on its own, then both, stacked full width,
    every engraving on white paper whatever the theme. The print rules strip the
    page back to the A4 sheets in .print-sheet, one tune starting per page.
    ========================================================================== */
@@ -1342,14 +1342,11 @@ body:has(.shelf-detail:target) { overflow: hidden; }
 .part { border-top: 1px solid var(--hairline); padding-top: 18px; margin-top: 22px; }
 .part h4 { font-family: var(--mono); font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 6px; }
 .part > p { max-width: var(--measure); margin: 0 0 12px; }
-.part-hands { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.part-hands { display: grid; grid-template-columns: 1fr; gap: 0; }
 .part figure { margin: 0 0 12px; }
 .part figcaption { font-family: var(--mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); margin: 0 0 4px; }
 .part img { width: 100%; background: #fff; padding: 8px; border-radius: 6px; box-sizing: border-box; display: block; }
 .print-sheet { display: none; }
-@media (max-width: 700px) {
-  .part-hands { grid-template-columns: 1fr; }
-}
 @media print {
   @page { margin: 8mm; }
   html, body { background: #fff !important; color: #000 !important; }
