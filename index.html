@@ -166,7 +166,7 @@
       <div class="sec-head">
         <h2>Standing pages</h2>
         <p class="sub">
-          Six pages that grow rather than get published once.
+          Seven pages that grow rather than get published once.
         </p>
       </div>
 
@@ -199,6 +199,21 @@
             </p>
           </div>
           <div class="card-ft">{% assign news = site.posts | where: "tag", "Tech news" %}{{ news.size }} {% if news.size == 1 %}post{% else %}posts{% endif %} · plain-terms breakdowns →</div>
+        </a>
+
+        <a class="card" href="pokemon-piano.html">
+          <div class="card-hd">
+            <p class="kicker">Gen 1 cartridge · sheet music</p>
+            <h3>Pokémon on piano</h3>
+          </div>
+          <div class="card-bd">
+            <p>
+              Sheet music for the tunes everyone hums, both hands with chords above, every
+              note read out of the cartridge and checked against the game playing it. First
+              up: the Route 1 and 2 theme and the wild battle music.
+            </p>
+          </div>
+          <div class="card-ft">2 tunes · both hands, chords, MusicXML →</div>
         </a>
 
         <a class="card" href="glitches.html">

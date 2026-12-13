@@ -452,6 +452,12 @@ Root-level pages that accumulate rather than being published once. Each is linke
   originally repeated the source report's "corrupted PKMN slot / empty HP bar" claim for
   the battle menu screenshot; the actual captured frame shows an ordinary-looking menu and
   a full HP bar, so the page was corrected to describe only what the screenshot shows).
+- `pokemon-piano.html` (added 2026-12-13) — sheet music per tune, one `<section id>` each
+  (`#route-2`, `#wild-battle`; the YouTube piano shorts link to these anchors, so never
+  rename them). The SVGs in `assets/img/piano/` and the MusicXML in `assets/sheet/` are
+  engraved by the pokewalker repo's `software/pw-shorts/tools/piano/sheet.py` from notes
+  decoded out of the ROM; regenerate there and copy over, never hand-edit. Each SVG carries
+  its own embedded music font, so it renders only in a browser (ImageMagick shows boxes).
 - `agentgb-progress.html` — the arc as a `.timeline`, the current standing, and the honest
   gaps. Source is agentgb's `docs/progress.md` (stages 0-8, dated) plus `docs/return-leg-adapter.md`
   and `AGENTS.md` for everything after 24 Aug 2026; `docs/results.md` is **stale** (3 links).
