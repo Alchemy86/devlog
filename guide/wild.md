@@ -4,7 +4,7 @@ title: Catching wild Pokémon
 eyebrow: Guide · 5
 lead: Pick an area, keep walking, and something will turn up.
 blurb: Wild areas, the encounter menu, balls, the Safari Grounds and shiny hunting.
-description: How wild encounters work on the Pokewalker: the fifteen areas and how they open, finding Pokémon by walking or searching, balls, where catches go, the Safari Grounds and shiny odds.
+description: "How wild encounters work on the Pokewalker: the fifteen areas and how they open, finding Pokémon by walking or searching, balls, where catches go, the Safari Grounds and shiny odds."
 order: 5
 guide_topic: true
 ---

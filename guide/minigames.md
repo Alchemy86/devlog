@@ -4,7 +4,7 @@ title: Minigames, Radio and trading
 eyebrow: Guide · 7
 lead: Dowsing, RALLY, Surfing Pikachu, the Radio, and the Trade Room for a Game Boy cable.
 blurb: Dowsing, RALLY, Surfing Pikachu, the Radio and the Trade Room.
-description: The Pokewalker's minigames: Dowsing for items under bushes, RALLY races, Surfing Pikachu, the Radio jukebox and the Trade Room for linking a Game Boy.
+description: "The Pokewalker's minigames: Dowsing for items under bushes, RALLY races, Surfing Pikachu, the Radio jukebox and the Trade Room for linking a Game Boy."
 order: 7
 guide_topic: true
 ---

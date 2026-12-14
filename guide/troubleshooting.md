@@ -4,7 +4,7 @@ title: Troubleshooting
 eyebrow: Guide · 11
 lead: Dark screen, no Wi-Fi, a stuck update, missing steps.
 blurb: What to try when something is wrong, and what the screen is telling you.
-description: Fixes for the Pokewalker: the screen going dark, joining Wi-Fi, syncing, updates, steps not counting, battery and a frozen walker.
+description: "Fixes for the Pokewalker: the screen going dark, joining Wi-Fi, syncing, updates, steps not counting, battery and a frozen walker."
 order: 11
 guide_topic: true
 ---

@@ -4,7 +4,7 @@ title: Battles, Gyms and badges
 eyebrow: Guide · 6
 lead: You choose every turn, by touch. Sixteen Gym Leaders are waiting, and a seventeenth on a mountain.
 blurb: Quick battles, the command screen, tactics, levelling, the Gyms and their badges.
-description: How battles work on the Pokewalker: quick battles, the squad screen, the command screen and tactics, experience and moves, TMs and HMs, the sixteen Gym challenges and badges, Red, and online battles.
+description: "How battles work on the Pokewalker: quick battles, the squad screen, the command screen and tactics, experience and moves, TMs and HMs, the sixteen Gym challenges and badges, Red, and online battles."
 order: 6
 guide_topic: true
 ---

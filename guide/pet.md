@@ -4,7 +4,7 @@ title: Pet mode
 eyebrow: Guide · 4
 lead: Your leader settles into a room of its own. Feed it, rub it, play. If you forget, it only gets sad.
 blurb: The room, the care dial, feeding, messes, sleep, and what happens when you are away.
-description: Pet mode on the Pokewalker: the bedroom, touching and playing, the care dial with its eight actions, berries and Poffins, messes, calls, sleep, eggs and the Radio.
+description: "Pet mode on the Pokewalker: the bedroom, touching and playing, the care dial with its eight actions, berries and Poffins, messes, calls, sleep, eggs and the Radio."
 order: 4
 guide_topic: true
 ---

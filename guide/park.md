@@ -4,7 +4,7 @@ title: The park and the open world
 eyebrow: Guide · 8
 lead: A whole island where your Pokémon walks, swims and flies, with a monorail between the towns.
 blurb: Walking the park, diving, flying, fast travel, the monorail and other trainers.
-description: The Pokewalker's park and open world: entering from the walker or the portal, swimming and diving, flying, fast travel between towns, the monorail, Gym halls and other trainers.
+description: "The Pokewalker's park and open world: entering from the walker or the portal, swimming and diving, flying, fast travel between towns, the monorail, Gym halls and other trainers."
 order: 8
 guide_topic: true
 ---
