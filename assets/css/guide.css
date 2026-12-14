@@ -52,11 +52,11 @@ body.guide {
 .g-body ol.steps > li p { margin: 0 0 6px; }
 
 .g-px { image-rendering: pixelated; display: block; width: 100%; height: auto; }
-.g-fig { margin: 0; text-align: center; flex: none; }
+.g-body .g-fig { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; text-align: center; flex: none; }
 .g-lens { border-radius: 50%; background: var(--g-night); padding: 6px; box-shadow: 0 8px 0 rgba(21, 26, 43, .16); width: 188px; max-width: 100%; margin: 0 auto; }
 .g-lens img { border-radius: 50%; }
-.g-fig figcaption { font-size: 14px; line-height: 1.2; color: var(--g-soft); margin-top: 12px; max-width: 200px; margin-left: auto; margin-right: auto; }
-.g-float { float: right; margin: 6px 0 14px 28px; }
+.g-body .g-fig figcaption { font-family: Outfit, sans-serif; font-weight: 700; letter-spacing: 0; text-transform: none; font-size: 14px; line-height: 1.2; color: var(--g-soft); margin-top: 12px; max-width: 200px; margin-left: auto; margin-right: auto; }
+.g-body .g-float { float: right; margin: 6px 0 14px 28px; }
 .g-strip { display: flex; flex-wrap: wrap; gap: 26px 30px; justify-content: center; margin: 26px 0; }
 .g-strip .g-fig { width: 188px; }
 
