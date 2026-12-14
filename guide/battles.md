@@ -81,7 +81,8 @@ Pick <samp>GYM CHALLENGE</samp>. The leader you meet is always the first one who
 | 16 | Clair | Blackthorn | Rising |
 
 <div class="g-badges">
-{%- for i in (0..15) %}<img src="{{ '/assets/img/guide/badge-' | append: i | append: '.png' | relative_url }}" alt="Badge {{ i | plus: 1 }}" width="56" height="56" loading="lazy">{% endfor -%}
+{%- assign order = "8,9,10,11,12,13,14,15,0,1,2,3,4,5,6,7" | split: "," -%}
+{%- for i in order %}<img src="{{ '/assets/img/guide/badge-' | append: i | append: '.png' | relative_url }}" alt="Badge {{ forloop.index }}" width="56" height="56" loading="lazy">{% endfor -%}
 </div>
 
 **What it costs.** 200 Watts a try, taken the moment it starts and spent whether you win, lose or forfeit. There is no level or step rule. Instead each leader asks you to hold enough Pokémon that can fight: one for Brock and Misty, two for Surge, Erika and Janine, three up to Blue and Falkner, four up to Chuck, five for Jasmine and Pryce and six for Clair. The walker tells you with <samp>NEED 3 POKEMON</samp> or <samp>NEED 40 W MORE</samp> under the row.
