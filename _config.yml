@@ -36,6 +36,10 @@ feed:
 
 defaults:
   - scope:
+      path: "guide"
+    values:
+      layout: guide
+  - scope:
       path: ""
       type: posts
     values:

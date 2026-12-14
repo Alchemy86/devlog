@@ -1,0 +1,8 @@
+{%- assign names = include.names | split: ',' -%}
+{%- assign caps = include.captions | split: '|' -%}
+<div class="g-strip">
+{%- for n in names %}
+{%- assign src = n | strip | prepend: '/assets/img/guide/' | append: '.png' | relative_url %}
+<figure class="g-fig"><div class="g-lens"><img class="g-px" src="{{ src }}" alt="{{ caps[forloop.index0] }}" width="206" height="206" loading="lazy"></div><figcaption>{{ caps[forloop.index0] }}</figcaption></figure>
+{%- endfor %}
+</div>

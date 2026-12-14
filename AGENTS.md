@@ -793,6 +793,15 @@ previews in (posters recompressed and pixel-checked), retires unused files, repl
 before the commit; `--all` re-renders everything (do that after an engine change, which
 the stamps cannot see). A new effect is a new `ENTRIES` line, then the script.
 
+## The Walker Guide (`guide/`, added 2026-12-14)
+
+The walker's manual, styled as the printed card (README "The Walker Guide" has the layout, classes and includes). Facts
+come from the pokewalker repo's code and notes, never from memory; a feature the walker does not have does not go on a
+page (no Pokedex, Slots is off the ring, no in-battle items, flying and the monorail are the portal's park only, the
+world viewer is admin only). Screens are regenerated with `software/pw-comic/guide/screens.sh` there; a menu or
+number that changes on the walker changes on its page in the same commit. The nav "Guide" link is repeated by hand in
+every masthead (`index.html`, `finds.html`, `glitches.html`, `projects/*.html`, the layouts), like "Effects".
+
 ## Git / accounts
 
 Pushes to this repo need the **Alchemy86** GitHub account, not RT-Aaron. No AI

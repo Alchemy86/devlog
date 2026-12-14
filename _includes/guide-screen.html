@@ -1,0 +1,2 @@
+{%- assign src = include.name | prepend: '/assets/img/guide/' | append: '.png' | relative_url -%}
+<figure class="g-fig{% if include.float %} g-float{% endif %}"><div class="g-lens"><img class="g-px" src="{{ src }}" alt="{{ include.alt | default: include.caption }}" width="206" height="206" loading="lazy"></div><figcaption>{{ include.caption }}</figcaption></figure>

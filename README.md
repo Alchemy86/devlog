@@ -254,6 +254,18 @@ the new page from the Standing pages section of `index.html`.
 
 The search and tag chips need JavaScript; without it the page shows every card.
 
+## The Walker Guide
+
+`guide/` is a small manual in the look of the printed Pokewalker card: `_layouts/guide.html`, `assets/css/guide.css`
+(the card's three OFL fonts in `assets/fonts/guide/`, always light paper), and two includes, `guide-screen.html`
+(one round screen) and `guide-screens.html` (a row of them). Each topic is a markdown page in `guide/` with
+`guide_topic: true`, `order` and `blurb` in its front matter; the contents on `/guide/` and the Back/Next links are
+built from those, so a new page is one file. In the body, `<kbd>` is a key cap, `<samp>` is a word as the walker
+spells it on screen, `{: .steps}` after a numbered list gives the red numbered discs, and `<aside class="g-sticker"
+markdown="1">` is the yellow sticker. The screens in `assets/img/guide/` are recorded by the pokewalker repo's
+`software/pw-comic/guide/screens.sh` (maths creatures and placeholder art only, never real game art); copy its
+`OUT/guide/*.png` here.
+
 ## Changing the look
 
 Set one value in `_config.yml`:
