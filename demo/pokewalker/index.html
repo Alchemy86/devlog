@@ -38,6 +38,8 @@
   #tlook { background: var(--bg); color: var(--fg); border: 2px solid var(--key); border-radius: 8px; padding: 7px 6px; font: inherit; max-width: 16ch; }
   body.digital #walk, body.digital #wattsform, body.digital #stepsform, body.digital label.ui:has(#folder), body.digital #practice,
   body.digital #erase, body.digital #trainer, body.digital details, body.digital main > h1 + p { display: none !important; }
+  #crashed { position: absolute; inset: 12% 8%; z-index: 5; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 16px; border-radius: 12px; background: #1b0d0ff0; border: 2px solid var(--accent); color: var(--fg); font-size: 14px; text-align: center; }
+  #crashed code { font-size: 12px; color: var(--dim); overflow-wrap: anywhere; }
   #setup { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; z-index: 10; }
 </style>
 </head>
@@ -103,7 +105,7 @@ team.txt                         dex numbers to walk with</code></pre>
   </details>
 </main>
 <script type="module">
-import { folderFromFiles, folderFromUrl, species } from './sprites.js?v=a5add536a-1797119413';
+import { folderFromFiles, folderFromUrl, species } from './sprites.js?v=23bd9c486-1797329712';
 
 const pageQuery = new URLSearchParams(location.search);
 // The portal's digital walker (`portal/DIGITAL-WALKERS.md`): the page inside
@@ -112,7 +114,7 @@ const pageQuery = new URLSearchParams(location.search);
 const digital = pageQuery.get('digital') === '1';
 if (digital) document.body.classList.add('digital');
 const PREFIX = digital ? `pw.d.${(pageQuery.get('ns') || 'anon').replace(/[^0-9A-Za-z_-]/g, '')}.` : 'pw.';
-const WASM_URL = (digital && pageQuery.get('wasm')) || 'pw_pet_wasm.wasm?v=a5add536a-1797119413';
+const WASM_URL = (digital && pageQuery.get('wasm')) || 'pw_pet_wasm.wasm?v=23bd9c486-1797329712';
 let digitalRestore = null, digitalNew = false;
 const screen = document.getElementById('screen');
 const g = screen.getContext('2d');
@@ -157,6 +159,33 @@ const store = {
 };
 const nowUs = () => (performance.now() - startedAt) * 1000;
 const say = t => { status.textContent = t; };
+
+// The walker's wasm trapped (a Rust panic or a fault): the instance is dead and
+// every later call into it traps again. Stop calling it, keep the last save
+// as it was, and say so on the glass instead of retrying every frame.
+let crashed = null;
+function crash(err) {
+  if (crashed) return;
+  crashed = err;
+  pw = null;
+  const box = document.createElement('div');
+  box.id = 'crashed';
+  box.setAttribute('role', 'alert');
+  const head = document.createElement('b');
+  head.textContent = 'The walker stopped working.';
+  const tail = document.createElement('span');
+  tail.textContent = 'Reload the page: it starts again from its last save.';
+  const code = document.createElement('code');
+  code.textContent = String(err && err.message || err);
+  box.append(head, tail, code);
+  document.querySelector('.device').appendChild(box);
+  say(`The walker stopped working (${code.textContent}). Reload the page to start it again from its last save.`);
+  try { tell({ type: 'pw-crashed', message: code.textContent }); } catch (_) { }
+}
+const trapped = e => e instanceof WebAssembly.RuntimeError;
+const failed = prefix => err => (trapped(err) ? crash(err) : say(`${prefix}${err.message}`));
+addEventListener('error', e => { if (trapped(e.error)) crash(e.error); });
+addEventListener('unhandledrejection', e => { if (trapped(e.reason)) crash(e.reason); });
 const clockS = () => Date.now() / 1000;
 const b64 = bytes => btoa(String.fromCharCode(...bytes));
 const unb64 = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
@@ -204,6 +233,29 @@ async function mathsHold(w, feed, dexes) {
   return records.size;
 }
 
+// The team's records alone: what the first frame needs. Their cries follow behind it.
+async function mathsRecords(w, feed, dexes) {
+  const records = await feed.store.read(dexes);
+  for (const [dex, rec] of records) {
+    const at = w.pw_pet_pack(rec.length);
+    if (at === 0) continue;
+    new Uint8Array(w.memory.buffer, at, rec.length).set(rec);
+    w.pw_maths_record(dex);
+  }
+  return records.size;
+}
+
+async function mathsCries(w, feed, dexes) {
+  const cries = await feed.cries.read(dexes).catch(() => new Map());
+  if (w !== pw) return;
+  for (const [dex, rec] of cries) {
+    const at = w.pw_pet_pack(rec.length);
+    if (at === 0) continue;
+    new Uint8Array(w.memory.buffer, at, rec.length).set(rec);
+    w.pw_maths_cry(dex);
+  }
+}
+
 // Species the walker went looking for and did not have yet (an opponent, a wild
 // Pokemon): read, drawn and laid out as they are asked for, ahead of the rest.
 let pumpBusy = false;
@@ -249,6 +301,7 @@ async function mathsRestLazy(w, feed) {
 }
 
 async function boot(folder, label) {
+  if (folder.mathsFeed) { folder.mathsFeed.store.index().catch(() => {}); folder.mathsFeed.cries.index().catch(() => {}); }
   if (!wasmBytes) {
     const r = await fetch(WASM_URL);
     if (!r.ok) throw new Error(`${WASM_URL}: ${r.status}`);
@@ -353,10 +406,11 @@ async function boot(folder, label) {
     const head = await feed.store.index();
     if (stage(head.bytes) && pw.pw_maths_index() === 0) {
       // Only the team's species are read before the first frame; the rest follow behind it.
-      await mathsHold(pw, feed, team.slice(0, 6));
+      await mathsRecords(pw, feed, team.slice(0, 6));
       for (const dex of team.slice(0, 6)) pw.pw_maths_want(dex);
       pw.pw_maths_want_team();
       pw.pw_maths_commit();
+      mathsCries(pw, feed, team.slice(0, 6));
       mathsRestLazy(pw, feed).catch(() => {});
       if (pw.pw_maths_missed) { const tried = new Set(), w = pw; setInterval(() => mathsPump(w, feed, head, tried), 400); }
     } else say(`Those creatures would not load: ${lastError()}`);
@@ -404,10 +458,10 @@ async function boot(folder, label) {
   // follower bundle below (a `PW_SHAPE_DIR` workspace's `-WALK-BACK` files).
   if (pw.pw_fly_shape) {
     try {
-      const res = await fetch('shapes/index.json?v=a5add536a-1797119413');
+      const res = await fetch('shapes/index.json?v=23bd9c486-1797329712');
       if (res.ok) {
         for (const dex of await res.json()) {
-          const r = await fetch(`shapes/${String(dex).padStart(4, '0')}.pwshape?v=a5add536a-1797119413`);
+          const r = await fetch(`shapes/${String(dex).padStart(4, '0')}.pwshape?v=23bd9c486-1797329712`);
           if (r.ok && stage(new Uint8Array(await r.arrayBuffer()))) pw.pw_fly_shape(dex);
         }
       }
@@ -419,10 +473,10 @@ async function boot(folder, label) {
   // its sprite.
   if (pw.pw_swim_views) {
     try {
-      const res = await fetch('shapes/views/index.json?v=a5add536a-1797119413');
+      const res = await fetch('shapes/views/index.json?v=23bd9c486-1797329712');
       if (res.ok) {
         for (const dex of await res.json()) {
-          const r = await fetch(`shapes/views/${String(dex).padStart(4, '0')}.pwviews?v=a5add536a-1797119413`);
+          const r = await fetch(`shapes/views/${String(dex).padStart(4, '0')}.pwviews?v=23bd9c486-1797329712`);
           if (r.ok && stage(new Uint8Array(await r.arrayBuffer()))) pw.pw_swim_views(dex);
         }
       }
@@ -432,10 +486,10 @@ async function boot(folder, label) {
   // (`software/creatures/`), the pictures only where it has none.
   if (pw.pw_battle_views) {
     try {
-      const res = await fetch('shapes/battle/index.json?v=a5add536a-1797119413');
+      const res = await fetch('shapes/battle/index.json?v=23bd9c486-1797329712');
       if (res.ok) {
         for (const dex of await res.json()) {
-          const r = await fetch(`shapes/battle/${String(dex).padStart(4, '0')}.pwviews?v=a5add536a-1797119413`);
+          const r = await fetch(`shapes/battle/${String(dex).padStart(4, '0')}.pwviews?v=23bd9c486-1797329712`);
           if (r.ok && stage(new Uint8Array(await r.arrayBuffer()))) pw.pw_battle_views(dex);
         }
       }
@@ -741,6 +795,21 @@ const touch = {
 document.getElementById('mode').addEventListener('click', () => setMode(!wide));
 addEventListener('keydown', e => { if ((e.key === 'o' || e.key === 'O') && !(e.target instanceof HTMLInputElement)) setMode(!wide); });
 setMode(wide);
+const tip = document.createElement('div');
+tip.style.cssText = 'position:fixed;z-index:20;pointer-events:none;display:none;background:#10131a;color:#fff;font:600 12px/1 system-ui,sans-serif;padding:5px 8px;border-radius:5px;border:1px solid #e0e0e6;letter-spacing:.04em;text-transform:capitalize;white-space:nowrap';
+document.body.appendChild(tip);
+function showTip(e) {
+  if (!pw || !wide || !pw.pw_wide_tip || e.pointerType !== 'mouse' || e.buttons) { tip.style.display = 'none'; return; }
+  const [x, y] = at(e);
+  const n = pw.pw_wide_tip(x, y, nowUs());
+  if (!n) { tip.style.display = 'none'; return; }
+  tip.textContent = new TextDecoder().decode(new Uint8Array(pw.memory.buffer, pw.pw_wide_tip_ptr(), n)).toLowerCase();
+  tip.style.left = (e.clientX + 14) + 'px';
+  tip.style.top = (e.clientY + 16) + 'px';
+  tip.style.display = 'block';
+}
+screen.addEventListener('pointermove', showTip);
+screen.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
 screen.addEventListener('pointerdown', e => { if (!pw) return; screen.setPointerCapture(e.pointerId); const [x, y] = at(e); touch.down(x, y); });
 screen.addEventListener('pointermove', e => { if (!pw || !(e.buttons & 1) && e.pointerType === 'mouse') return; const [x, y] = at(e); touch.move(x, y); });
 screen.addEventListener('pointerup', e => { if (!pw) return; const [x, y] = at(e); touch.up(x, y); });
@@ -948,19 +1017,19 @@ document.getElementById('folder').addEventListener('change', async e => {
   if (!files.length) return;
   current = await folderFromFiles(files);
   currentLabel = 'Your folder';
-  await boot(current, currentLabel).catch(err => say(`That folder would not load: ${err.message}`));
+  await boot(current, currentLabel).catch(failed('That folder would not load: '));
   walkBtn.setAttribute('aria-pressed', 'false');
 });
 document.getElementById('reset').addEventListener('click', () => {
   saveNow();
-  boot(current, currentLabel).catch(err => say(err.message));
+  boot(current, currentLabel).catch(failed(''));
   walkBtn.setAttribute('aria-pressed', 'false');
 });
 document.getElementById('erase').addEventListener('click', () => {
   if (!confirm('Forget this walker (team, Watts, steps, pet mode) and start fresh?')) return;
   for (const k of ['save', 'watts', 'settings']) store.del(k);
   pw = null;
-  boot(current, currentLabel).catch(err => say(err.message));
+  boot(current, currentLabel).catch(failed(''));
   walkBtn.setAttribute('aria-pressed', 'false');
 });
 
@@ -972,8 +1041,8 @@ document.getElementById('erase').addEventListener('click', () => {
     current = null;
   }
   requestAnimationFrame(frame);
-  if (digital) await digitalStart().catch(err => say(`Could not start: ${err.message}`));
-  else await boot(current, currentLabel).catch(err => say(`Could not start: ${err.message}`));
+  if (digital) await digitalStart().catch(failed('Could not start: '));
+  else await boot(current, currentLabel).catch(failed('Could not start: '));
 })();
 
 // -- the portal's digital walker -----------------------------------------------
@@ -1083,7 +1152,7 @@ async function starterPictures(setupPw) {
       const at = setupPw.pw_pet_pack(head.bytes.length);
       new Uint8Array(setupPw.memory.buffer, at, head.bytes.length).set(head.bytes);
       if (setupPw.pw_maths_index() !== 0) return out;
-      await mathsHold(setupPw, current.mathsFeed, dexes);
+      await mathsRecords(setupPw, current.mathsFeed, dexes);
     } else {
       const bytes = new Uint8Array(await (await have()).arrayBuffer());
       const at = setupPw.pw_pet_pack(bytes.length);

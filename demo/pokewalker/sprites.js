@@ -60,22 +60,25 @@ export function mathsReader(url) {
     }
     want.sort((a, b) => a.off - b.off);
     const out = new Map();
+    const groups = [];
     for (let at = 0; at < want.length;) {
       let to = at + 1;
       const start = want[at].off;
       while (to < want.length && want[to].off - (want[to - 1].off + want[to - 1].len) <= 2048 && want[to].off + want[to].len - start <= 256 * 1024) to++;
-      const end = want[to - 1].off + want[to - 1].len;
-      const body = await get(start, end);
-      for (const r of want.slice(at, to)) out.set(r.dex, body.subarray(r.off - start, r.off - start + r.len));
+      groups.push({ start, end: want[to - 1].off + want[to - 1].len, items: want.slice(at, to) });
       at = to;
     }
+    await Promise.all(groups.map(async g => {
+      const body = await get(g.start, g.end);
+      for (const r of g.items) out.set(r.dex, body.subarray(r.off - g.start, r.off - g.start + r.len));
+    }));
     return out;
   };
   return { index, read };
 }
 
 export async function folderFromUrl(base, over = {}) {
-  const res = await fetch(`${base}/index.json?v=a5add536a-1797119413`);
+  const res = await fetch(`${base}/index.json?v=23bd9c486-1797329712`);
   if (!res.ok) throw new Error(`${base}/index.json: ${res.status}`);
   const index = await res.json();
   const map = new Map();
@@ -89,13 +92,13 @@ export async function folderFromUrl(base, over = {}) {
       });
     }
   }
-  if (index.store) map.set('dex.store', async () => (await fetch(`${base}/dex.store?v=a5add536a-1797119413`)).blob());
+  if (index.store) map.set('dex.store', async () => (await fetch(`${base}/dex.store?v=23bd9c486-1797329712`)).blob());
   // `maths` is true for a store beside the index, or the URL of one (the portal's /wasm/maths.store, kept once).
   if (index.maths) {
-    const url = over.maths || (typeof index.maths === 'string' ? new URL(index.maths, `${base}/`).href : `${base}/maths.store?v=a5add536a-1797119413`);
+    const url = over.maths || (typeof index.maths === 'string' ? new URL(index.maths, `${base}/`).href : `${base}/maths.store?v=23bd9c486-1797329712`);
     map.set('maths.store', async () => (await fetch(url)).blob());
     // The cries are a store of their own beside it (`maths.cries`), read only for the species a page plays.
-    const criesUrl = over.cries || (typeof index.mathsCries === 'string' ? new URL(index.mathsCries, `${base}/`).href : `${base}/maths.cries?v=a5add536a-1797119413`);
+    const criesUrl = over.cries || (typeof index.mathsCries === 'string' ? new URL(index.mathsCries, `${base}/`).href : `${base}/maths.cries?v=23bd9c486-1797329712`);
     map.mathsFeed = { store: mathsReader(url), cries: mathsReader(criesUrl) };
   }
   // `surf` is true for the Surfing rider's maths creatures beside the index, or their URL (the portal's /wasm/surf.strip).
@@ -103,10 +106,10 @@ export async function folderFromUrl(base, over = {}) {
     const url = typeof index.surf === 'string' ? new URL(index.surf, `${base}/`).href : `${base}/surf.strip`;
     map.set('surf.strip', async () => (await fetch(url)).blob());
   }
-  if (index.room) map.set('room/room.bin', async () => (await fetch(`${base}/room/room.bin?v=a5add536a-1797119413`)).blob());
+  if (index.room) map.set('room/room.bin', async () => (await fetch(`${base}/room/room.bin?v=23bd9c486-1797329712`)).blob());
   // `world` is true for a file beside the index, or the URL of one (the portal's /park/world.bin, kept once).
   if (index.world) {
-    const url = over.world || (typeof index.world === 'string' ? new URL(index.world, `${base}/`).href : `${base}/park/world.bin?v=a5add536a-1797119413`);
+    const url = over.world || (typeof index.world === 'string' ? new URL(index.world, `${base}/`).href : `${base}/park/world.bin?v=23bd9c486-1797329712`);
     map.set('park/world.bin', async () => (await fetch(url)).blob());
   }
   if (index.team) map.set('team.txt', async () => new Blob([index.team.join('\n')]));
