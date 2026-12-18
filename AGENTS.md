@@ -176,7 +176,8 @@ repos:
   not a verified rate. Always carry the `.npz` identity alongside the number.
 
 When building a project page or post, verify each briefed number against the source
-repo (`~/Github/firstmate/projects/<project>/`) before publishing it.
+repo before publishing it. AgentGB's clone is `~/Github/AgentGB` (the `~/Github/firstmate` tree is gone);
+the other projects' paths below are as last recorded, so confirm a path exists before relying on it.
 
 ## Source repositories (which page is backed by which repo)
 
@@ -185,7 +186,13 @@ Project pages live in `projects/` and draw their facts from private repos under
 
 - `projects/terminalgb.html` → `gameboy/` (the emulator is named **TerminalGB**; the
   repo/dir is `gameboy`).
-- `projects/agentgb.html` → `agentgb/` (the neural player). The project page is
+- `projects/agentgb.html` → `~/Github/AgentGB` (the neural player). **Read `docs/state-2026-12.md` there
+  first (2026-12-18): it supersedes the September figures below.** Current: config
+  `25-link-2026-09-07-forest-presence-entry`, whole chain **568/600** pooled over seed bases 42–49
+  (the old 99/100 was seed 42 only), Pewter reached 50/100 untrained, Brock never fought, the
+  `--use-artifact` battle-hold defect fixed 2026-09-04, `pixel-student-artifact.onnx` stale for
+  `current`, and only 4.2 GiB of the `~/pokemon-run-*` corpus survives (the 40 GiB seed-4200126
+  sweep below cannot be re-run). Records: `data/state-2026-12/`. The project page is
   the hub — its own "Writing" section groups AgentGB posts into four chapter `.card`s
   rather than one flat list; add the next post by dropping a new `<li>` into whichever
   chapter it belongs to, or a new chapter `.card` if it doesn't fit one.
@@ -561,7 +568,7 @@ off-screen autoplay to save resources) — expected behaviour, not a bug, and ex
 
 Current example: `projects/showreel.html`'s hero and `projects/agentgb.html`'s swarm-view
 figure both draw on AgentGB's own film tooling (`agentgb pixelmapfilm` / `pixelchainfilm`,
-`~/Github/firstmate/projects/agentgb/src/agentgb/video.py`) — never imply ShowReel rendered
+`~/Github/AgentGB/src/agentgb/video.py`) — never imply ShowReel rendered
 game footage it didn't; say whose tooling made a clip in its caption.
 
 A short, silent hero loop can also ship as a plain `<img>` GIF instead of a `.clip-auto`
